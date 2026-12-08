@@ -3,34 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REFLECT // NEON COMMAND HUD</title>
+  <title>STARK // HOLOGRAPHIC HUD</title>
   <style>
     :root {
       --hud-primary: #00f5d4;
       --hud-secondary: #ff2a85;
       --hud-accent: #9b5de5;
-      --hud-glow: rgba(0, 245, 212, 0.28);
-      --hud-panel: rgba(20, 16, 46, 0.78);
+      --hud-glow: rgba(0, 245, 212, 0.3);
+      --hud-panel: rgba(14, 18, 44, 0.76);
       --hud-border: rgba(0, 245, 212, 0.45);
       --bg-grad:
-        radial-gradient(circle at 15% 20%, rgba(155, 93, 229, 0.42), transparent 45%),
-        radial-gradient(circle at 85% 18%, rgba(255, 42, 133, 0.36), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(0, 187, 249, 0.34), transparent 50%),
-        linear-gradient(135deg, #12092b 0%, #1c1042 45%, #0d1b3e 100%);
+        radial-gradient(circle at 20% 22%, rgba(155, 93, 229, 0.38), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(255, 42, 133, 0.32), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(0, 187, 249, 0.32), transparent 52%),
+        linear-gradient(135deg, #100929 0%, #19113d 50%, #0b1838 100%);
     }
 
     body.theme-synthwave {
       --hud-primary: #ffbe0b;
       --hud-secondary: #ff006e;
       --hud-accent: #3a86ff;
-      --hud-glow: rgba(255, 190, 11, 0.28);
-      --hud-panel: rgba(34, 12, 48, 0.8);
+      --hud-glow: rgba(255, 190, 11, 0.3);
+      --hud-panel: rgba(30, 11, 44, 0.78);
       --hud-border: rgba(255, 190, 11, 0.48);
       --bg-grad:
-        radial-gradient(circle at 20% 25%, rgba(255, 0, 110, 0.4), transparent 45%),
-        radial-gradient(circle at 80% 30%, rgba(255, 190, 11, 0.32), transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(58, 134, 255, 0.38), transparent 55%),
-        linear-gradient(135deg, #240836 0%, #3b0d4a 50%, #16103c 100%);
+        radial-gradient(circle at 20% 25%, rgba(255, 0, 110, 0.38), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(255, 190, 11, 0.3), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(58, 134, 255, 0.36), transparent 55%),
+        linear-gradient(135deg, #210732 0%, #370c46 50%, #140f38 100%);
     }
 
     body.theme-crimson {
@@ -38,24 +38,13 @@
       --hud-secondary: #00e5ff;
       --hud-accent: #ff9f1c;
       --hud-glow: rgba(255, 77, 109, 0.32);
-      --hud-panel: rgba(38, 10, 22, 0.8);
+      --hud-panel: rgba(34, 9, 20, 0.78);
       --hud-border: rgba(255, 77, 109, 0.48);
       --bg-grad:
-        radial-gradient(circle at 18% 20%, rgba(255, 77, 109, 0.42), transparent 45%),
-        radial-gradient(circle at 82% 25%, rgba(255, 159, 28, 0.32), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(0, 229, 255, 0.25), transparent 50%),
-        linear-gradient(135deg, #2b0716 0%, #420b22 50%, #1a0d2e 100%);
-    }
-
-    body.desktop-mode {
-      --bg-grad:
-        radial-gradient(circle at 25% 20%, rgba(155, 93, 229, 0.24), transparent 50%),
-        radial-gradient(circle at 75% 80%, rgba(0, 245, 212, 0.2), transparent 50%),
-        linear-gradient(135deg, #140c2e 0%, #101d3b 100%);
-    }
-
-    body.no-grid .hud-bg {
-      opacity: 0;
+        radial-gradient(circle at 18% 20%, rgba(255, 77, 109, 0.4), transparent 45%),
+        radial-gradient(circle at 82% 25%, rgba(255, 159, 28, 0.3), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(0, 229, 255, 0.24), transparent 50%),
+        linear-gradient(135deg, #260614 0%, #3d0a20 50%, #170c29 100%);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -67,28 +56,40 @@
       height: 100vh;
       overflow: hidden;
       position: relative;
-      transition: background 0.35s ease;
     }
 
-    .hud-bg {
+    /* Holographic Scan & Grid Overlay */
+    .holo-grid {
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-      background-size: 46px 46px;
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
       pointer-events: none;
-      transition: opacity 0.25s ease;
       z-index: 1;
     }
+    .holo-scanline {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 245, 212, 0.025) 4px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
 
+    /* Top Command Header */
     .hud-topbar {
       position: fixed;
       top: 12px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 16px;
+      gap: 14px;
       align-items: center;
       padding: 6px 20px;
       border-radius: 999px;
@@ -99,8 +100,8 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--hud-primary);
-      backdrop-filter: blur(12px);
-      z-index: 50;
+      backdrop-filter: blur(14px);
+      z-index: 60;
     }
     .hud-dot {
       width: 9px;
@@ -115,18 +116,18 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
-    #gesture-toast {
+    #holo-toast {
       position: fixed;
-      top: 52px;
+      top: 50px;
       left: 50%;
-      transform: translateX(-50%) translateY(-10px);
+      transform: translateX(-50%) translateY(-8px);
       background: var(--hud-panel);
       border: 1px solid var(--hud-secondary);
       color: #fff;
       padding: 6px 18px;
       border-radius: 999px;
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
       box-shadow: 0 0 20px var(--hud-glow);
       opacity: 0;
@@ -134,197 +135,330 @@
       transition: opacity 0.2s, transform 0.2s;
       z-index: 120;
     }
-    #gesture-toast.show {
+    #holo-toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
-    .widget {
-      position: absolute;
+    /* Left Holographic Module Dock */
+    .holo-nav {
+      position: fixed;
+      top: 62px;
+      left: 18px;
+      width: 215px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px;
+      border-radius: 18px;
       background: var(--hud-panel);
       border: 1px solid var(--hud-border);
-      border-radius: 18px;
-      padding: 16px 20px;
-      min-width: 195px;
-      min-height: 105px;
-      resize: both;
-      overflow: auto;
-      cursor: grab;
+      box-shadow: 0 0 24px var(--hud-glow);
       backdrop-filter: blur(14px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 22px var(--hud-glow);
-      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
-      z-index: 10;
+      z-index: 40;
     }
-    .widget::before {
+    .nav-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--hud-primary);
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+    .nav-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #eef5ff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover, .nav-btn.hand-hover {
+      border-color: var(--hud-primary);
+      background: rgba(0, 245, 212, 0.14);
+      box-shadow: 0 0 14px var(--hud-glow);
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--hud-primary), var(--hud-accent));
+      color: #080b18;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    /* Main Holographic Projection Stage */
+    .holo-stage {
+      position: fixed;
+      top: 62px;
+      left: 248px;
+      right: 265px;
+      bottom: 20px;
+      border-radius: 22px;
+      background: var(--hud-panel);
+      border: 1px solid var(--hud-border);
+      box-shadow: 0 0 36px var(--hud-glow), inset 0 0 28px rgba(0, 245, 212, 0.05);
+      backdrop-filter: blur(16px);
+      padding: 20px 24px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+    .holo-stage::before {
       content: "";
       position: absolute;
       top: 0;
-      left: 16px;
-      right: 16px;
+      left: 28px;
+      right: 28px;
       height: 3px;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--hud-primary), var(--hud-secondary), var(--hud-accent));
     }
-    .widget:hover, .widget.hand-hover {
-      border-color: var(--hud-primary);
-      box-shadow: 0 0 30px var(--hud-glow);
-    }
-    .widget.hand-grabbed {
-      border-color: var(--hud-secondary);
-      box-shadow: 0 0 34px rgba(255, 42, 133, 0.5);
-      transform: scale(1.02);
-    }
-    .widget:active { cursor: grabbing; }
 
-    .widget-title {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--hud-primary);
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-
-    /* Clock & Date */
-    .clock-row { display: flex; align-items: baseline; }
-    #clock-time { font-size: 3.2rem; font-weight: 300; letter-spacing: 2px; text-shadow: 0 0 18px var(--hud-glow); }
-    #clock-seconds { font-size: 1.2rem; color: #d8e4ff; margin-left: 6px; }
-    #clock-ampm {
-      font-size: 1rem;
-      color: var(--hud-secondary);
-      margin-left: 10px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-    }
-    #date-display { font-size: 1.15rem; font-weight: 500; color: #f0f5ff; }
-
-    /* Weather */
-    #weather-temp { font-size: 2.5rem; font-weight: 300; color: #fff; }
-    #weather-desc { font-size: 0.88rem; color: #d2def7; margin-top: 4px; }
-
-    /* Notes & Reminders */
-    .note-input-row {
+    .stage-header {
       display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .hud-input {
-      flex: 1;
-      background: rgba(10, 12, 28, 0.65);
-      border: 1px solid var(--hud-border);
-      border-radius: 8px;
-      padding: 6px 9px;
-      color: #fff;
-      font-size: 0.8rem;
-      outline: none;
-    }
-    .hud-input:focus { border-color: var(--hud-primary); }
-    .hud-btn {
-      background: linear-gradient(135deg, var(--hud-primary), var(--hud-accent));
-      color: #090b18;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-weight: 700;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-    .hud-btn.secondary {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      border: 1px solid var(--hud-border);
-    }
-    #notes-list {
-      list-style: none;
-      max-height: 135px;
-      overflow-y: auto;
-      font-size: 0.84rem;
-    }
-    .note-item {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 5px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .note-item span { cursor: pointer; flex: 1; }
-    .note-item.done span { text-decoration: line-through; opacity: 0.55; }
-    .note-del {
-      background: none;
-      border: none;
-      color: var(--hud-secondary);
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0 4px;
-    }
-
-    /* Quick System Timer */
-    #timer-display {
-      font-size: 2.3rem;
-      font-weight: 600;
-      letter-spacing: 2px;
-      color: var(--hud-primary);
-      text-align: center;
-      margin: 4px 0 10px;
-    }
-    #timer-display.done-flash {
-      color: var(--hud-secondary);
-      animation: pulseDot 0.6s infinite;
-    }
-    .timer-controls, .timer-presets {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
+      align-items: center;
       flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .timer-presets { margin-top: 8px; }
-
-    /* Mood / Vibe Reactor */
-    .vibe-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .vibe-btn {
-      padding: 7px 8px;
-      border-radius: 9px;
-      border: 1px solid var(--hud-border);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 0.72rem;
+    .stage-title {
+      font-size: 1.05rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--hud-primary);
       font-weight: 700;
-      letter-spacing: 0.06em;
+    }
+    .stage-sub {
+      font-size: 0.76rem;
+      color: #d6e4ff;
+      letter-spacing: 0.08em;
+    }
+
+    .holo-view { display: none; }
+    .holo-view.active { display: block; }
+
+    /* Hologram Blueprint / Schematic Box */
+    .holo-box {
+      border: 1px solid rgba(0, 245, 212, 0.32);
+      background: rgba(6, 12, 28, 0.58);
+      border-radius: 16px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .holo-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .holo-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hud-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
       cursor: pointer;
     }
-    .vibe-btn.active {
+    .holo-chip:hover, .holo-chip.hand-hover {
+      border-color: var(--hud-primary);
+      background: rgba(0, 245, 212, 0.18);
+    }
+    .holo-chip.active {
       background: var(--hud-secondary);
       border-color: var(--hud-secondary);
       color: #fff;
     }
 
-    /* Quick Counter */
-    #counter-val {
-      font-size: 2.4rem;
+    /* Iron Man Dismantle Grid */
+    .suit-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .part-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.2s, background 0.2s;
+    }
+    .part-card:hover, .part-card.hand-hover {
+      border-color: var(--hud-primary);
+      background: rgba(0, 245, 212, 0.14);
+    }
+    .part-card.selected {
+      border-color: var(--hud-secondary);
+      background: rgba(255, 42, 133, 0.18);
+    }
+    .part-card.dismantled {
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(1.03);
+      border-color: var(--hud-primary);
+      box-shadow: 0 0 18px var(--hud-glow);
+    }
+    .part-name {
+      font-size: 0.78rem;
       font-weight: 700;
-      text-align: center;
-      color: #fff;
-      margin: 2px 0 8px;
+      color: var(--hud-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
-    .counter-row {
+    .part-spec {
+      font-size: 0.74rem;
+      color: #dce8ff;
+      margin-top: 3px;
+    }
+
+    /* Arc Reactor Core Ring */
+    .reactor-wrap {
       display: flex;
-      gap: 6px;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
+      padding: 14px;
+    }
+    .arc-core {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 3px solid var(--hud-primary);
+      box-shadow: 0 0 32px var(--hud-glow), inset 0 0 28px var(--hud-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: spinSlow 14s linear infinite;
+    }
+    .arc-core::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dashed var(--hud-secondary);
+    }
+    .arc-inner {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, var(--hud-primary) 55%, rgba(0, 187, 249, 0.25) 100%);
+      box-shadow: 0 0 26px var(--hud-primary);
+      animation: pulseDot 1.6s infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
-    /* Console Widget */
-    #news-list { list-style: none; font-size: 0.85rem; line-height: 1.4; color: #eef4ff; }
-    #news-list li { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    #news-list li:last-child { border-bottom: none; }
-    .cmd-bar { display: flex; gap: 8px; margin-top: 10px; }
+    /* Spider-Man & Web Shooter Cards */
+    .holo-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .holo-stat {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #e6efff;
+    }
+    .holo-stat strong { color: var(--hud-primary); }
 
-    /* Hand Cursor & Camera */
+    /* Avengers Roster Grid */
+    .avengers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .hero-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+    }
+    .hero-card:hover, .hero-card.hand-hover, .hero-card.active {
+      border-color: var(--hud-primary);
+      background: rgba(0, 245, 212, 0.14);
+    }
+
+    /* Right AI Core Panel (J.A.R.V.I.S. / F.R.I.D.A.Y. / Custom) */
+    .ai-panel {
+      position: fixed;
+      top: 62px;
+      right: 18px;
+      width: 230px;
+      bottom: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 13px;
+      border-radius: 18px;
+      background: var(--hud-panel);
+      border: 1px solid var(--hud-border);
+      box-shadow: 0 0 24px var(--hud-glow);
+      backdrop-filter: blur(14px);
+      overflow-y: auto;
+      z-index: 40;
+    }
+    .hud-input, .hud-select {
+      width: 100%;
+      background: rgba(8, 12, 26, 0.72);
+      border: 1px solid var(--hud-border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: #fff;
+      font-size: 0.78rem;
+      outline: none;
+    }
+    .hud-btn {
+      background: linear-gradient(135deg, var(--hud-primary), var(--hud-accent));
+      color: #080b18;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .hud-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid var(--hud-border);
+    }
+    #ai-log {
+      flex: 1;
+      min-height: 95px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.76rem;
+      line-height: 1.42;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(5, 9, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ai-msg { margin-bottom: 6px; }
+    .ai-msg b { color: var(--hud-primary); }
+
+    /* Hand Cursor & Webcam Preview */
     #hand-cursor {
       position: fixed;
       width: 28px;
@@ -351,13 +485,13 @@
       position: fixed;
       bottom: 20px;
       right: 78px;
-      width: 156px;
-      height: 116px;
+      width: 152px;
+      height: 112px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--hud-border);
       box-shadow: 0 0 18px var(--hud-glow);
-      background: rgba(14, 16, 36, 0.85);
+      background: rgba(12, 16, 34, 0.85);
       z-index: 90;
     }
     #webcam, #cam-canvas {
@@ -369,14 +503,14 @@
     }
     #gesture-status {
       position: fixed;
-      bottom: 142px;
+      bottom: 138px;
       right: 78px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--hud-primary);
       z-index: 95;
-      max-width: 250px;
+      max-width: 230px;
       text-align: right;
     }
 
@@ -395,144 +529,280 @@
       box-shadow: 0 0 18px var(--hud-glow);
       z-index: 100;
     }
-
     #settings-panel {
       position: fixed;
       bottom: 78px;
       right: 20px;
-      background: rgba(18, 16, 44, 0.94);
+      background: rgba(16, 15, 42, 0.95);
       border: 1px solid var(--hud-border);
       box-shadow: 0 0 26px var(--hud-glow);
       border-radius: 14px;
-      padding: 16px;
-      width: 265px;
+      padding: 14px;
+      width: 245px;
       display: none;
       backdrop-filter: blur(14px);
       z-index: 100;
     }
-    #settings-panel h3 {
-      font-size: 0.85rem;
-      color: var(--hud-primary);
-      margin-bottom: 12px;
-      letter-spacing: 0.12em;
-    }
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
-    }
     button.action-btn {
       width: 100%;
-      margin-top: 7px;
-      padding: 8px;
+      margin-top: 6px;
+      padding: 7px;
       background: rgba(255, 255, 255, 0.08);
       color: #fff;
       border: 1px solid var(--hud-border);
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
-    button.action-btn:hover { background: rgba(255, 255, 255, 0.18); }
   </style>
 </head>
 <body>
-  <div class="hud-bg"></div>
+  <div class="holo-grid"></div>
+  <div class="holo-scanline"></div>
 
   <div class="hud-topbar">
     <span class="hud-dot"></span>
-    <span>REFLECT HUD // AURORA</span>
-    <span id="hud-mode-tag">STAND DISPLAY</span>
+    <span id="top-ai-name">J.A.R.V.I.S. // HOLOGRAPHIC DECK</span>
+    <span id="top-clock">12:00 PM</span>
   </div>
 
-  <div id="gesture-toast">GESTURE TRIGGERED</div>
+  <div id="holo-toast">HOLOGRAM ONLINE</div>
   <div id="hand-cursor"></div>
 
-  <!-- 1. Clock -->
-  <div class="widget" id="w-clock" style="top: 62px; left: 24px; width: 315px; height: 132px;">
-    <div class="widget-title">System Time</div>
-    <div class="clock-row">
-      <span id="clock-time">12:00</span>
-      <span id="clock-seconds">00</span>
-      <span id="clock-ampm">AM</span>
+  <!-- Left Holographic Module Switcher -->
+  <nav class="holo-nav">
+    <div class="nav-label">Holo Projections</div>
+    <button class="nav-btn active holo-target" data-view="ironman" onclick="switchHoloView('ironman', this)">Iron Man Suits &amp; Dismantle</button>
+    <button class="nav-btn holo-target" data-view="nanotech" onclick="switchHoloView('nanotech', this)">Nanotech &amp; Arc Reactor</button>
+    <button class="nav-btn holo-target" data-view="spiderman" onclick="switchHoloView('spiderman', this)">Spider-Man Logo &amp; Suits</button>
+    <button class="nav-btn holo-target" data-view="webshooters" onclick="switchHoloView('webshooters', this)">Holographic Web Shooters</button>
+    <button class="nav-btn holo-target" data-view="avengers" onclick="switchHoloView('avengers', this)">Avengers Roster &amp; Intel</button>
+  </nav>
+
+  <!-- Center Holographic Projection Stage -->
+  <main class="holo-stage">
+    <!-- 1. Iron Man Suits + Helmet + Dismantle -->
+    <section id="view-ironman" class="holo-view active">
+      <div class="stage-header">
+        <div>
+          <div class="stage-title" id="im-suit-title">MARK LXXXV (MK 85) // ARMOR BAY</div>
+          <div class="stage-sub" id="im-suit-sub">Helmet: CLOSED • Assembly: INTEGRATED</div>
+        </div>
+        <div class="holo-pill-row" style="margin-bottom:0;">
+          <button class="holo-chip active holo-target" onclick="selectIMSuit('mk85', this)">Mark 85</button>
+          <button class="holo-chip holo-target" onclick="selectIMSuit('mk50', this)">Mark 50</button>
+          <button class="holo-chip holo-target" onclick="selectIMSuit('mk42', this)">Mark 42</button>
+          <button class="holo-chip holo-target" onclick="selectIMSuit('mk7', this)">Mark VII</button>
+        </div>
+      </div>
+
+      <div class="holo-pill-row">
+        <button class="holo-chip holo-target" id="helmet-toggle-btn" onclick="toggleHelmet()">Open / Close Helmet</button>
+        <button class="holo-chip holo-target" id="dismantle-toggle-btn" onclick="toggleDismantle()">Dismantle Suit</button>
+      </div>
+
+      <div class="suit-grid">
+        <div class="holo-box">
+          <div class="nav-label">Armor Sub-Assemblies (Click or Pinch to Inspect)</div>
+          <div class="parts-grid" id="im-parts-grid">
+            <div class="part-card holo-target" style="--dx:-14px; --dy:-14px;" onclick="inspectPart('Helmet & HUD', 'Dual-mode retractable faceplate with 360° tactical visor and neural link.', this)">
+              <div class="part-name">Helmet</div>
+              <div class="part-spec" id="helmet-state-label">Faceplate Sealed</div>
+            </div>
+            <div class="part-card holo-target" style="--dx:0px; --dy:0px;" onclick="inspectPart('Chestplate & Core', 'Reinforced gold-titanium alloy housing with central arc power conduit.', this)">
+              <div class="part-name">Chestplate</div>
+              <div class="part-spec">Gold-Titanium Matrix</div>
+            </div>
+            <div class="part-card holo-target" style="--dx:-24px; --dy:4px;" onclick="inspectPart('Left Arm & Repulsor', 'Modular forearm gauntlet with palm repulsor node and energy shield emitter.', this)">
+              <div class="part-name">Left Arm</div>
+              <div class="part-spec">Repulsor + Shield Node</div>
+            </div>
+            <div class="part-card holo-target" style="--dx:24px; --dy:4px;" onclick="inspectPart('Right Arm & Blade', 'High-output gauntlet assembly with energy blade and micro-missile bay.', this)">
+              <div class="part-name">Right Arm</div>
+              <div class="part-spec">Repulsor + Energy Blade</div>
+            </div>
+            <div class="part-card holo-target" style="--dx:-18px; --dy:24px;" onclick="inspectPart('Left Leg & Thruster', 'Articulated greave with boot jet stabilizer and shock-absorber actuator.', this)">
+              <div class="part-name">Left Leg</div>
+              <div class="part-spec">Boot Jet + Actuator</div>
+            </div>
+            <div class="part-card holo-target" style="--dx:18px; --dy:24px;" onclick="inspectPart('Right Leg & Thruster', 'Articulated greave with supersonic flight thruster and magnetic lock.', this)">
+              <div class="part-name">Right Leg</div>
+              <div class="part-spec">Flight Thruster + Mag-Lock</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="holo-box">
+          <div class="nav-label">Component Telemetry</div>
+          <div class="holo-stat" id="part-detail-box">
+            <strong>Selected Part:</strong> Helmet &amp; HUD<br />
+            <strong>Status:</strong> Ready for scan. Toggle <b>Open / Close Helmet</b> or click <b>Dismantle Suit</b> to separate the parts.<br />
+            <strong>Armor Notes:</strong> Select any part card to inspect its role in the suit.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Nanotech Suit & Arc Reactors -->
+    <section id="view-nanotech" class="holo-view">
+      <div class="stage-header">
+        <div>
+          <div class="stage-title">NANOTECH SUIT // ARC REACTOR CORE</div>
+          <div class="stage-sub" id="nano-core-label">Core Output: 8.4 GJ/s • Nanite Swarm: STANDBY</div>
+        </div>
+        <div class="holo-pill-row" style="margin-bottom:0;">
+          <button class="holo-chip active holo-target" onclick="selectReactor('mk85-core', this)">MK85 Vibranium-Arc Core</button>
+          <button class="holo-chip holo-target" onclick="selectReactor('mk50-core', this)">MK50 Nanite Reactor</button>
+          <button class="holo-chip holo-target" onclick="selectReactor('mk1-core', this)">MK1 Palladium Core</button>
+        </div>
+      </div>
+
+      <div class="holo-two-col">
+        <div class="holo-box reactor-wrap">
+          <div class="arc-core">
+            <div class="arc-inner"></div>
+          </div>
+          <div class="stage-sub" style="margin-top:12px;" id="reactor-readout">HARVESTING / CONTAINMENT RING ACTIVE</div>
+        </div>
+        <div class="holo-box holo-stat" id="reactor-info">
+          <strong>Reactor Architecture:</strong> Concentric magnetic containment coils channeling high-density energy into programmable nanite cells.<br /><br />
+          <strong>Nanotech Suit Link:</strong> Millions of microscopic nanites store inside the chest housing and reshape on demand into thrusters, shields, or blades.<br /><br />
+          <strong>Pulse Diagnostics:</strong> Switch between reactor cores above to compare output and containment specs.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Spider-Man Logo & Suits -->
+    <section id="view-spiderman" class="holo-view">
+      <div class="stage-header">
+        <div>
+          <div class="stage-title">SPIDER-MAN // EMBLEM &amp; SUIT MATRIX</div>
+          <div class="stage-sub" id="spidey-suit-sub">Active Suit: Upgraded Red &amp; Black Suit</div>
+        </div>
+        <div class="holo-pill-row" style="margin-bottom:0;">
+          <button class="holo-chip active holo-target" onclick="selectSpideySuit('upgraded', this)">Red &amp; Black</button>
+          <button class="holo-chip holo-target" onclick="selectSpideySuit('ironspider', this)">Iron Spider</button>
+          <button class="holo-chip holo-target" onclick="selectSpideySuit('stealth', this)">Stealth Suit</button>
+          <button class="holo-chip holo-target" onclick="selectSpideySuit('classic', this)">Classic Stark Tech</button>
+        </div>
+      </div>
+
+      <div class="holo-two-col">
+        <div class="holo-box reactor-wrap">
+          <svg width="150" height="150" viewBox="0 0 120 120" fill="none" stroke="currentColor" style="color:var(--hud-primary); filter:drop-shadow(0 0 14px var(--hud-glow));">
+            <ellipse cx="60" cy="64" rx="13" ry="20" stroke-width="3" />
+            <circle cx="60" cy="36" r="8" stroke-width="3" />
+            <path d="M48 54 L24 34 L14 48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M47 64 L18 64 L10 78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M49 74 L26 94 L18 108" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M72 54 L96 34 L106 48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M73 64 L102 64 L110 78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M71 74 L94 94 L102 108" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="stage-sub" style="margin-top:8px;">HOLOGRAPHIC SPIDER EMBLEM</div>
+        </div>
+        <div class="holo-box holo-stat" id="spidey-suit-info">
+          <strong>Suit Designation:</strong> Upgraded Red &amp; Black Suit<br />
+          <strong>Web &amp; Sensor Systems:</strong> Dual wrist web-shooters, expressive optic shutters, and tactical HUD reticle.<br />
+          <strong>Mobility Profile:</strong> High-flexibility weave engineered for acrobatic agility and rapid swing trajectories.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Holographic Web Shooters -->
+    <section id="view-webshooters" class="holo-view">
+      <div class="stage-header">
+        <div>
+          <div class="stage-title">HOLOGRAPHIC WEB SHOOTERS</div>
+          <div class="stage-sub" id="web-mode-label">Mode: Standard Web Line • Fluid Cartridges: 100%</div>
+        </div>
+        <div class="holo-pill-row" style="margin-bottom:0;">
+          <button class="holo-chip active holo-target" onclick="fireWebMode('Web Line', this)">Web Line</button>
+          <button class="holo-chip holo-target" onclick="fireWebMode('Web Ball', this)">Impact Web</button>
+          <button class="holo-chip holo-target" onclick="fireWebMode('Ricochet Shot', this)">Ricochet</button>
+          <button class="holo-chip holo-target" onclick="fireWebMode('Taser Web', this)">Taser Web</button>
+        </div>
+      </div>
+
+      <div class="holo-two-col">
+        <div class="holo-box">
+          <div class="nav-label">Wrist Emitter Schematic</div>
+          <div class="holo-stat" style="margin-top:8px;">
+            <strong>Nozzle Pressure:</strong> High-velocity micro-valve dispersion<br />
+            <strong>Trigger Mechanism:</strong> Palm-tap dual-press activation<br />
+            <strong>Cartridge Matrix:</strong> High-tensile polymer web fluid
+          </div>
+          <button class="hud-btn holo-target" style="margin-top:14px;" onclick="triggerWebPulse()">Test Holographic Web Fire</button>
+        </div>
+        <div class="holo-box holo-stat" id="web-telemetry">
+          <strong>Emitter Status:</strong> Ready<br />
+          <strong>Trajectory Lock:</strong> Wrist angle &amp; finger gesture aligned<br />
+          <strong>Simulation Log:</strong> Select a web mode or press <b>Test Holographic Web Fire</b> to preview trajectory telemetry.
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Avengers Roster & Intel -->
+    <section id="view-avengers" class="holo-view">
+      <div class="stage-header">
+        <div>
+          <div class="stage-title">AVENGERS // TACTICAL DATABASE</div>
+          <div class="stage-sub">Select an Avenger to view holographic dossier</div>
+        </div>
+      </div>
+
+      <div class="avengers-grid" style="margin-bottom:14px;">
+        <div class="hero-card active holo-target" onclick="selectHero('Iron Man (Tony Stark)', 'Armored Genius • Arc Reactor & Nanotech Suits • Stark Industries', this)">
+          <div class="part-name">Iron Man</div>
+          <div class="part-spec">Armor &amp; Arc Tech</div>
+        </div>
+        <div class="hero-card holo-target" onclick="selectHero('Spider-Man (Peter Parker)', 'Web-Shooter & Spider-Sense • Suit Matrix • Tactical Agility', this)">
+          <div class="part-name">Spider-Man</div>
+          <div class="part-spec">Web &amp; Suit Tech</div>
+        </div>
+        <div class="hero-card holo-target" onclick="selectHero('Captain America (Steve Rogers)', 'Vibranium Shield • Tactical Command • Enhanced Reflexes', this)">
+          <div class="part-name">Captain America</div>
+          <div class="part-spec">Shield &amp; Tactics</div>
+        </div>
+        <div class="hero-card holo-target" onclick="selectHero('Thor Odinson', 'Stormbreaker & Lightning • Asgardian Energy • Bifrost', this)">
+          <div class="part-name">Thor</div>
+          <div class="part-spec">Asgardian Power</div>
+        </div>
+      </div>
+
+      <div class="holo-box holo-stat" id="hero-dossier">
+        <strong>Selected Operative:</strong> Iron Man (Tony Stark)<br />
+        <strong>Specialization:</strong> Armored Genius • Arc Reactor &amp; Nanotech Suits • Stark Industries<br />
+        <strong>Status:</strong> Holographic archive online.
+      </div>
+    </section>
+  </main>
+
+  <!-- Right Customizable AI Panel (J.A.R.V.I.S. / F.R.I.D.A.Y. / Custom) -->
+  <aside class="ai-panel">
+    <div class="nav-label">AI Core Customizer</div>
+    <input id="ai-custom-name" class="hud-input" type="text" placeholder="AI Name (e.g. JARVIS, FRIDAY)" value="J.A.R.V.I.S." />
+    <select id="ai-persona-select" class="hud-select" onchange="applyAIConfig()">
+      <option value="British & Analytical">J.A.R.V.I.S. Style (Calm &amp; Analytical)</option>
+      <option value="Direct & Tactical">F.R.I.D.A.Y. Style (Crisp &amp; Tactical)</option>
+      <option value="Hyper & Sci-Fi">Custom HUD AI (Fast &amp; Energetic)</option>
+    </select>
+    <div style="display:flex; gap:6px;">
+      <button class="hud-btn holo-target" style="flex:1;" onclick="applyAIConfig()">Save AI</button>
+      <button class="hud-btn secondary holo-target" onclick="toggleVoiceSpeak()" id="voice-btn">Voice: ON</button>
     </div>
-  </div>
 
-  <!-- 2. Date -->
-  <div class="widget" id="w-date" style="top: 206px; left: 24px; width: 315px; height: 96px;">
-    <div class="widget-title">Date</div>
-    <div id="date-display">Loading date...</div>
-  </div>
-
-  <!-- 3. Weather -->
-  <div class="widget" id="w-weather" style="top: 62px; right: 24px; width: 255px; height: 145px;">
-    <div class="widget-title">Local Weather</div>
-    <div id="weather-temp">--°C</div>
-    <div id="weather-desc">Fetching live conditions...</div>
-  </div>
-
-  <!-- 4. Live Notes & Reminders -->
-  <div class="widget" id="w-notes" style="top: 62px; left: 360px; width: 330px; height: 240px;">
-    <div class="widget-title">Notes &amp; Reminders</div>
-    <div class="note-input-row">
-      <input id="note-input" class="hud-input" type="text" placeholder="Add a reminder or note..." />
-      <button id="note-add" class="hud-btn">+</button>
+    <div id="ai-log">
+      <div class="ai-msg"><b>J.A.R.V.I.S.:</b> Holographic deck online. Ask about suits, arc reactor, web shooters, or say "open helmet" / "dismantle".</div>
     </div>
-    <ul id="notes-list"></ul>
-  </div>
 
-  <!-- 5. Quick System Timer -->
-  <div class="widget" id="w-timer" style="top: 222px; right: 24px; width: 255px; height: 185px;">
-    <div class="widget-title">Quick Timer</div>
-    <div id="timer-display">05:00</div>
-    <div class="timer-controls">
-      <button id="timer-toggle" class="hud-btn">Start</button>
-      <button id="timer-reset" class="hud-btn secondary">Reset</button>
+    <div style="display:flex; gap:6px;">
+      <input id="ai-prompt-input" class="hud-input" type="text" placeholder="Ask AI or command..." />
+      <button class="hud-btn holo-target" onclick="sendAICommand()">Send</button>
     </div>
-    <div class="timer-presets">
-      <button class="hud-btn secondary" onclick="setTimerSeconds(60)">1m</button>
-      <button class="hud-btn secondary" onclick="setTimerSeconds(300)">5m</button>
-      <button class="hud-btn secondary" onclick="setTimerSeconds(600)">10m</button>
-    </div>
-  </div>
+  </aside>
 
-  <!-- 6. Vibe / Mode Reactor -->
-  <div class="widget" id="w-vibe" style="bottom: 24px; left: 430px; width: 250px; height: 155px;">
-    <div class="widget-title">Vibe Reactor</div>
-    <div class="vibe-grid">
-      <button class="vibe-btn active" onclick="setVibe('HYPER FOCUS', this)">HYPER FOCUS</button>
-      <button class="vibe-btn" onclick="setVibe('ARCADE MODE', this)">ARCADE MODE</button>
-      <button class="vibe-btn" onclick="setVibe('CHILL ORBIT', this)">CHILL ORBIT</button>
-      <button class="vibe-btn" onclick="setVibe('TURBO LAB', this)">TURBO LAB</button>
-    </div>
-  </div>
-
-  <!-- 7. Quick Counter -->
-  <div class="widget" id="w-counter" style="bottom: 24px; left: 700px; width: 205px; height: 150px;">
-    <div class="widget-title">XP / Counter</div>
-    <div id="counter-val">0</div>
-    <div class="counter-row">
-      <button class="hud-btn" onclick="stepCounter(1)">+1</button>
-      <button class="hud-btn" onclick="stepCounter(5)">+5</button>
-      <button class="hud-btn secondary" onclick="stepCounter(0, true)">0</button>
-    </div>
-  </div>
-
-  <!-- 8. Console & Gestures -->
-  <div class="widget" id="w-news" style="bottom: 24px; left: 24px; width: 385px; height: 220px;">
-    <div class="widget-title">HUD Console &amp; Gestures</div>
-    <ul id="news-list">
-      <li><strong>Point / Pinch:</strong> Move &amp; grab cards in mid-air</li>
-      <li><strong>Open Palm (1s):</strong> Toggle Settings menu</li>
-      <li>Commands: <code>desktop</code>, <code>synthwave</code>, <code>crimson</code>, <code>aurora</code>, <code>fullscreen</code></li>
-    </ul>
-    <div class="cmd-bar">
-      <input id="cmd-input" class="hud-input" type="text" placeholder="Type command or quick log..." />
-      <button id="cmd-send" class="hud-btn">EXEC</button>
-    </div>
-  </div>
-
+  <!-- Webcam Hand Tracking & Settings -->
   <div id="gesture-status">Hand Tracking: Standby</div>
   <div id="cam-box">
     <video id="webcam" autoplay playsinline muted></video>
@@ -541,318 +811,303 @@
 
   <button id="settings-btn" title="Settings">⚙</button>
   <div id="settings-panel">
-    <h3>REFLECT SETTINGS</h3>
-    <div class="setting-row"><span>Clock</span><input type="checkbox" checked onchange="toggleWidget('w-clock', this.checked)"></div>
-    <div class="setting-row"><span>Date</span><input type="checkbox" checked onchange="toggleWidget('w-date', this.checked)"></div>
-    <div class="setting-row"><span>Weather</span><input type="checkbox" checked onchange="toggleWidget('w-weather', this.checked)"></div>
-    <div class="setting-row"><span>Notes &amp; Reminders</span><input type="checkbox" checked onchange="toggleWidget('w-notes', this.checked)"></div>
-    <div class="setting-row"><span>Quick Timer</span><input type="checkbox" checked onchange="toggleWidget('w-timer', this.checked)"></div>
-    <div class="setting-row"><span>Vibe Reactor</span><input type="checkbox" checked onchange="toggleWidget('w-vibe', this.checked)"></div>
-    <div class="setting-row"><span>XP / Counter</span><input type="checkbox" checked onchange="toggleWidget('w-counter', this.checked)"></div>
-    <div class="setting-row"><span>HUD Console</span><input type="checkbox" checked onchange="toggleWidget('w-news', this.checked)"></div>
-    <div class="setting-row"><span>Camera Preview</span><input type="checkbox" checked onchange="document.getElementById('cam-box').style.display = this.checked ? 'block' : 'none'"></div>
-    <button class="action-btn" onclick="toggleDesktopMode()">Toggle Desktop Floating Mode</button>
-    <button class="action-btn" onclick="cycleTheme()">Cycle Color Theme (Aurora / Synth / Crimson)</button>
+    <div class="nav-label">HUD &amp; Theme Controls</div>
+    <button class="action-btn" onclick="cycleTheme()">Cycle Theme (Aurora / Synth / Crimson)</button>
+    <button class="action-btn" onclick="toggleFullscreenMode()">Toggle Fullscreen</button>
     <button class="action-btn" id="start-cam-btn">Enable Hand Tracking</button>
-    <button class="action-btn" onclick="resetLayout()">Reset Layout</button>
   </div>
 
   <script>
-    const toastEl = document.getElementById('gesture-toast');
-    const modeTag = document.getElementById('hud-mode-tag');
+    const toastEl = document.getElementById('holo-toast');
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
     }
 
-    // 1. 12-Hour Clock & Date
-    function updateDateTime() {
+    // 12-Hour Top Clock
+    function updateTopClock() {
       const now = new Date();
       let hrs = now.getHours();
       const ampm = hrs >= 12 ? 'PM' : 'AM';
-      hrs = hrs % 12;
-      hrs = hrs ? hrs : 12;
+      hrs = hrs % 12 || 12;
       const mins = String(now.getMinutes()).padStart(2, '0');
-      const secs = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('top-clock').textContent = `${hrs}:${mins} ${ampm}`;
+    }
+    setInterval(updateTopClock, 1000);
+    updateTopClock();
 
-      document.getElementById('clock-time').textContent = `${hrs}:${mins}`;
-      document.getElementById('clock-seconds').textContent = secs;
-      document.getElementById('clock-ampm').textContent = ampm;
-      document.getElementById('date-display').textContent = now.toLocaleDateString('en-US', {
-        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+    // Holo View Switcher
+    function switchHoloView(viewId, btnEl) {
+      document.querySelectorAll('.holo-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${viewId}`)?.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      showToast(`PROJECTING // ${viewId.toUpperCase()}`);
+    }
+
+    // Iron Man Suit Selector, Helmet Toggle & Dismantle
+    const imSuits = {
+      mk85: { title: 'MARK LXXXV (MK 85) // ARMOR BAY', sub: 'Red & Gold Nanite-Reinforced Matrix' },
+      mk50: { title: 'MARK L (MK 50) // NANOTECH BAY', sub: 'Bleeding-Edge Nanite Swarm Architecture' },
+      mk42: { title: 'MARK XLII (MK 42) // AUTONOMOUS BAY', sub: 'Prehensile Segmented Flight & Repulsor Frame' },
+      mk7:  { title: 'MARK VII // DEPLOYMENT BAY', sub: 'Heavy Ordnance & Pod-Deployed Armor Frame' }
+    };
+    let currentSuitKey = 'mk85';
+    let helmetOpen = false;
+    let suitDismantled = false;
+
+    function refreshIMStatus() {
+      const s = imSuits[currentSuitKey];
+      document.getElementById('im-suit-title').textContent = s.title;
+      document.getElementById('im-suit-sub').textContent =
+        `${s.sub} • Helmet: ${helmetOpen ? 'OPEN' : 'CLOSED'} • Suit: ${suitDismantled ? 'DISMANTLED' : 'ASSEMBLED'}`;
+      document.getElementById('helmet-state-label').textContent =
+        helmetOpen ? 'Faceplate Retracted' : 'Faceplate Sealed';
+    }
+
+    function selectIMSuit(key, chipEl) {
+      currentSuitKey = key;
+      document.querySelectorAll('#view-ironman .holo-chip').forEach(c => {
+        if (['Mark 85', 'Mark 50', 'Mark 42', 'Mark VII'].includes(c.textContent.trim())) {
+          c.classList.remove('active');
+        }
       });
-    }
-    setInterval(updateDateTime, 1000);
-    updateDateTime();
-
-    // 2. Live Weather
-    async function fetchWeather(lat = 26.4207, lon = 50.0888) {
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
-        const data = await res.json();
-        const temp = Math.round(data.current_weather.temperature);
-        const wind = data.current_weather.windspeed;
-        document.getElementById('weather-temp').textContent = `${temp}°C`;
-        document.getElementById('weather-desc').textContent = `Wind ${wind} km/h • Live`;
-      } catch {
-        document.getElementById('weather-desc').textContent = 'Weather offline';
-      }
-    }
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => fetchWeather(pos.coords.latitude, pos.coords.longitude),
-        () => fetchWeather()
-      );
-    } else {
-      fetchWeather();
+      if (chipEl) chipEl.classList.add('active');
+      refreshIMStatus();
+      showToast(`SUIT LOADED // ${key.toUpperCase()}`);
     }
 
-    // 3. Live Notes & Reminders
-    const notesListEl = document.getElementById('notes-list');
-    const noteInputEl = document.getElementById('note-input');
-    let notes = JSON.parse(localStorage.getItem('reflect_notes_v1') || '[{"text":"Test hand pinch on a card","done":false}]');
+    function toggleHelmet() {
+      helmetOpen = !helmetOpen;
+      refreshIMStatus();
+      document.getElementById('part-detail-box').innerHTML =
+        `<strong>Selected Part:</strong> Helmet &amp; HUD<br />` +
+        `<strong>Helmet State:</strong> ${helmetOpen ? 'OPEN — Faceplate retracted, HUD visor standby.' : 'CLOSED — Faceplate locked, full HUD active.'}<br />` +
+        `<strong>Tip:</strong> Click any armor part card to inspect its sub-system.`;
+      showToast(helmetOpen ? 'HELMET OPENED' : 'HELMET SEALED');
+    }
 
-    function renderNotes() {
-      localStorage.setItem('reflect_notes_v1', JSON.stringify(notes));
-      notesListEl.innerHTML = '';
-      notes.forEach((n, idx) => {
-        const li = document.createElement('li');
-        li.className = `note-item ${n.done ? 'done' : ''}`;
-        const span = document.createElement('span');
-        span.textContent = n.text;
-        span.onclick = () => {
-          notes[idx].done = !notes[idx].done;
-          renderNotes();
-        };
-        const del = document.createElement('button');
-        del.className = 'note-del';
-        del.textContent = '×';
-        del.onclick = () => {
-          notes.splice(idx, 1);
-          renderNotes();
-        };
-        li.appendChild(span);
-        li.appendChild(del);
-        notesListEl.appendChild(li);
+    function toggleDismantle() {
+      suitDismantled = !suitDismantled;
+      document.querySelectorAll('.part-card').forEach(card => {
+        card.classList.toggle('dismantled', suitDismantled);
       });
+      refreshIMStatus();
+      showToast(suitDismantled ? 'SUIT DISMANTLED' : 'SUIT REASSEMBLED');
     }
 
-    function addNote() {
-      const txt = noteInputEl.value.trim();
-      if (!txt) return;
-      notes.unshift({ text: txt, done: false });
-      noteInputEl.value = '';
-      renderNotes();
-      showToast('REMINDER SAVED');
+    function inspectPart(name, desc, cardEl) {
+      document.querySelectorAll('.part-card').forEach(c => c.classList.remove('selected'));
+      if (cardEl) cardEl.classList.add('selected');
+      document.getElementById('part-detail-box').innerHTML =
+        `<strong>Selected Part:</strong> ${name}<br />` +
+        `<strong>Sub-Assembly Spec:</strong> ${desc}<br />` +
+        `<strong>State:</strong> ${suitDismantled ? 'Exploded / Separated View' : 'Integrated Armor Frame'}`;
     }
 
-    document.getElementById('note-add').onclick = addNote;
-    noteInputEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter') addNote();
-    });
-    renderNotes();
-
-    // 4. Quick System Timer
-    let timerSeconds = 300;
-    let timerInterval = null;
-    const timerDisplay = document.getElementById('timer-display');
-    const timerToggleBtn = document.getElementById('timer-toggle');
-
-    function renderTimer() {
-      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-      const s = String(timerSeconds % 60).padStart(2, '0');
-      timerDisplay.textContent = `${m}:${s}`;
-    }
-
-    function setTimerSeconds(sec) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerToggleBtn.textContent = 'Start';
-      timerDisplay.classList.remove('done-flash');
-      timerSeconds = sec;
-      renderTimer();
-    }
-
-    timerToggleBtn.onclick = () => {
-      timerDisplay.classList.remove('done-flash');
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerToggleBtn.textContent = 'Start';
-      } else {
-        if (timerSeconds <= 0) timerSeconds = 300;
-        timerToggleBtn.textContent = 'Pause';
-        timerInterval = setInterval(() => {
-          if (timerSeconds > 0) {
-            timerSeconds--;
-            renderTimer();
-          } else {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timerToggleBtn.textContent = 'Start';
-            timerDisplay.classList.add('done-flash');
-            showToast('TIMER COMPLETE!');
-          }
-        }, 1000);
+    // Nanotech & Arc Reactor Selector
+    const reactors = {
+      'mk85-core': {
+        label: 'Core Output: 8.4 GJ/s • Nanite Swarm: READY',
+        readout: 'MK85 VIBRANIUM-ARC CORE ACTIVE',
+        info: '<strong>MK85 Vibranium-Arc Core:</strong> High-output core paired with nanotech weapon and shield emitters.<br /><br /><strong>Nanotech Suit Link:</strong> Instantaneous materialization across torso, limbs, and back thrusters.'
+      },
+      'mk50-core': {
+        label: 'Core Output: 7.2 GJ/s • Nanite Swarm: ACTIVE',
+        readout: 'MK50 NANITE REACTOR CONTAINMENT LOCKED',
+        info: '<strong>MK50 Nanite Reactor:</strong> Compact chest core feeding modular nanite clusters for flight wings, thrusters, and energy blades.'
+      },
+      'mk1-core': {
+        label: 'Core Output: 3.0 GJ/s • Prototype Electromagnet: STABLE',
+        readout: 'MK1 ARC CORE PROTOTYPE TELEMETRY',
+        info: '<strong>MK1 Arc Core:</strong> Original miniaturized reactor design that started the arc energy lineage.'
       }
     };
 
-    document.getElementById('timer-reset').onclick = () => setTimerSeconds(300);
-    renderTimer();
-
-    // 5. Vibe Reactor & Counter
-    function setVibe(label, btnEl) {
-      document.querySelectorAll('.vibe-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      modeTag.textContent = label;
-      showToast(`VIBE: ${label}`);
+    function selectReactor(key, chipEl) {
+      const r = reactors[key];
+      if (!r) return;
+      document.querySelectorAll('#view-nanotech .holo-chip').forEach(c => c.classList.remove('active'));
+      if (chipEl) chipEl.classList.add('active');
+      document.getElementById('nano-core-label').textContent = r.label;
+      document.getElementById('reactor-readout').textContent = r.readout;
+      document.getElementById('reactor-info').innerHTML = r.info;
+      showToast('ARC REACTOR UPDATED');
     }
 
-    let counterVal = Number(localStorage.getItem('reflect_counter_v1') || '0');
-    const counterEl = document.getElementById('counter-val');
-    counterEl.textContent = counterVal;
-
-    function stepCounter(delta, reset = false) {
-      counterVal = reset ? 0 : counterVal + delta;
-      localStorage.setItem('reflect_counter_v1', String(counterVal));
-      counterEl.textContent = counterVal;
-    }
-
-    // 6. Drag & Resize Persistence
-    function saveWidgetState(w) {
-      localStorage.setItem(w.id, JSON.stringify({
-        left: w.style.left, top: w.style.top,
-        width: w.style.width, height: w.style.height
-      }));
-    }
-
-    document.querySelectorAll('.widget').forEach(widget => {
-      const saved = JSON.parse(localStorage.getItem(widget.id) || 'null');
-      if (saved) Object.assign(widget.style, saved);
-
-      let dragging = false, offsetX = 0, offsetY = 0;
-
-      const startDrag = (clientX, clientY) => {
-        const rect = widget.getBoundingClientRect();
-        if (clientX > rect.right - 20 && clientY > rect.bottom - 20) return;
-        dragging = true;
-        offsetX = clientX - rect.left;
-        offsetY = clientY - rect.top;
-      };
-
-      const onMove = (clientX, clientY) => {
-        if (!dragging) return;
-        widget.style.left = `${clientX - offsetX}px`;
-        widget.style.top = `${clientY - offsetY}px`;
-        widget.style.right = 'auto';
-        widget.style.bottom = 'auto';
-      };
-
-      const endDrag = () => {
-        if (!dragging) return;
-        dragging = false;
-        saveWidgetState(widget);
-      };
-
-      widget.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
-      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-      window.addEventListener('mouseup', endDrag);
-
-      widget.addEventListener('touchstart', e => {
-        const t = e.touches[0];
-        startDrag(t.clientX, t.clientY);
-      }, { passive: true });
-      window.addEventListener('touchmove', e => {
-        if (!dragging) return;
-        const t = e.touches[0];
-        onMove(t.clientX, t.clientY);
-      }, { passive: true });
-      window.addEventListener('touchend', endDrag);
-
-      new ResizeObserver(() => saveWidgetState(widget)).observe(widget);
-    });
-
-    // 7. Themes & Console
-    const themes = ['', 'theme-synthwave', 'theme-crimson'];
-    let themeIdx = 0;
-    function applyTheme(name) {
-      document.body.classList.remove('theme-synthwave', 'theme-crimson');
-      if (name === 'synthwave') {
-        document.body.classList.add('theme-synthwave');
-        showToast('SYNTHWAVE THEME');
-      } else if (name === 'crimson') {
-        document.body.classList.add('theme-crimson');
-        showToast('CRIMSON NEON THEME');
-      } else {
-        showToast('AURORA THEME');
+    // Spider-Man Suits
+    const spideySuits = {
+      upgraded: {
+        sub: 'Active Suit: Upgraded Red & Black Suit',
+        info: '<strong>Suit Designation:</strong> Upgraded Red &amp; Black Suit<br /><strong>Web &amp; Sensor Systems:</strong> Dual wrist web-shooters, expressive lenses, and nimble tactical weave.'
+      },
+      ironspider: {
+        sub: 'Active Suit: Iron Spider Armor',
+        info: '<strong>Suit Designation:</strong> Iron Spider Armor<br /><strong>Web &amp; Sensor Systems:</strong> Reinforced gold-and-red plating, articulated waldoes, and high-altitude protection.'
+      },
+      stealth: {
+        sub: 'Active Suit: Stealth / Night Monkey Suit',
+        info: '<strong>Suit Designation:</strong> Stealth Suit<br /><strong>Web &amp; Sensor Systems:</strong> Low-signature matte dark plating with flip-up night/tactical goggles.'
+      },
+      classic: {
+        sub: 'Active Suit: Classic Stark Tech Suit',
+        info: '<strong>Suit Designation:</strong> Classic Stark Tech Suit<br /><strong>Web &amp; Sensor Systems:</strong> Multi-mode web shooters, recon drone integration, and classic red-and-blue finish.'
       }
-    }
-    function cycleTheme() {
-      themeIdx = (themeIdx + 1) % themes.length;
-      const cls = themes[themeIdx];
-      applyTheme(cls === 'theme-synthwave' ? 'synthwave' : cls === 'theme-crimson' ? 'crimson' : 'aurora');
-    }
-    function toggleDesktopMode() {
-      const active = document.body.classList.toggle('desktop-mode');
-      modeTag.textContent = active ? 'DESKTOP HUD' : 'STAND DISPLAY';
-      showToast(active ? 'DESKTOP HUD MODE ON' : 'STAND DISPLAY MODE ON');
+    };
+
+    function selectSpideySuit(key, chipEl) {
+      const s = spideySuits[key];
+      if (!s) return;
+      document.querySelectorAll('#view-spiderman .holo-chip').forEach(c => c.classList.remove('active'));
+      if (chipEl) chipEl.classList.add('active');
+      document.getElementById('spidey-suit-sub').textContent = s.sub;
+      document.getElementById('spidey-suit-info').innerHTML = s.info;
+      showToast(`SPIDEY SUIT // ${key.toUpperCase()}`);
     }
 
-    function runConsoleCommand() {
-      const input = document.getElementById('cmd-input');
+    // Holographic Web Shooters
+    let currentWebMode = 'Web Line';
+    function fireWebMode(mode, chipEl) {
+      currentWebMode = mode;
+      document.querySelectorAll('#view-webshooters .holo-chip').forEach(c => c.classList.remove('active'));
+      if (chipEl) chipEl.classList.add('active');
+      document.getElementById('web-mode-label').textContent = `Mode: ${mode} • Fluid Cartridges: 100%`;
+      document.getElementById('web-telemetry').innerHTML =
+        `<strong>Emitter Status:</strong> Armed (${mode})<br />` +
+        `<strong>Trajectory Lock:</strong> Holographic arc calibrated<br />` +
+        `<strong>Simulation Log:</strong> Ready to fire <b>${mode}</b> projection.`;
+    }
+
+    function triggerWebPulse() {
+      showToast(`WEB FIRE // ${currentWebMode.toUpperCase()}`);
+      document.getElementById('web-telemetry').innerHTML =
+        `<strong>Emitter Status:</strong> Fired (${currentWebMode})<br />` +
+        `<strong>Trajectory Lock:</strong> Holographic strand projected &amp; anchored<br />` +
+        `<strong>Simulation Log:</strong> ${currentWebMode} test pulse completed cleanly.`;
+    }
+
+    // Avengers Roster
+    function selectHero(name, spec, cardEl) {
+      document.querySelectorAll('.hero-card').forEach(c => c.classList.remove('active'));
+      if (cardEl) cardEl.classList.add('active');
+      document.getElementById('hero-dossier').innerHTML =
+        `<strong>Selected Operative:</strong> ${name}<br />` +
+        `<strong>Specialization:</strong> ${spec}<br />` +
+        `<strong>Status:</strong> Holographic file active.`;
+      showToast(`DOSSIER // ${name.split(' ')[0].toUpperCase()}`);
+    }
+
+    // Customizable AI Core (J.A.R.V.I.S. / F.R.I.D.A.Y. / Custom)
+    let aiName = 'J.A.R.V.I.S.';
+    let aiPersona = 'British & Analytical';
+    let voiceEnabled = true;
+
+    function speakLine(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function appendAILog(speaker, text) {
+      const log = document.getElementById('ai-log');
+      const div = document.createElement('div');
+      div.className = 'ai-msg';
+      div.innerHTML = `<b>${speaker}:</b> ${text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function applyAIConfig() {
+      const typed = document.getElementById('ai-custom-name').value.trim();
+      aiName = typed || 'J.A.R.V.I.S.';
+      aiPersona = document.getElementById('ai-persona-select').value;
+      document.getElementById('top-ai-name').textContent = `${aiName.toUpperCase()} // HOLOGRAPHIC DECK`;
+      const msg = `Online with ${aiPersona} profile.`;
+      appendAILog(aiName, msg);
+      speakLine(`${aiName} online.`);
+      showToast(`AI SET TO ${aiName.toUpperCase()}`);
+    }
+
+    function toggleVoiceSpeak() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById('voice-btn').textContent = voiceEnabled ? 'Voice: ON' : 'Voice: OFF';
+      showToast(voiceEnabled ? 'VOICE SYNTHESIS ON' : 'VOICE MUTED');
+    }
+
+    function sendAICommand() {
+      const input = document.getElementById('ai-prompt-input');
       const raw = input.value.trim();
       if (!raw) return;
-      const cmd = raw.toLowerCase();
-      const list = document.getElementById('news-list');
+      const q = raw.toLowerCase();
+      appendAILog('You', raw);
 
-      if (cmd === 'desktop') toggleDesktopMode();
-      else if (cmd === 'synthwave') applyTheme('synthwave');
-      else if (cmd === 'crimson') applyTheme('crimson');
-      else if (cmd === 'aurora') applyTheme('aurora');
-      else if (cmd === 'fullscreen') {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(() => {});
-          showToast('FULLSCREEN ENGAGED');
-        } else {
-          document.exitFullscreen?.().catch(() => {});
-        }
-      } else if (cmd === 'reset') {
-        resetLayout();
-        return;
-      } else {
-        const li = document.createElement('li');
-        li.textContent = `> ${raw}`;
-        list.appendChild(li);
-        showToast('LOG ADDED');
+      let reply = `Telemetry nominal. Switching views or saying "open helmet", "dismantle", "nanotech", or "web shooter" updates the hologram.`;
+      if (q.includes('helmet')) {
+        toggleHelmet();
+        reply = helmetOpen ? 'Helmet faceplate opened.' : 'Helmet faceplate closed.';
+      } else if (q.includes('dismantle')) {
+        switchHoloView('ironman', document.querySelector('[data-view="ironman"]'));
+        toggleDismantle();
+        reply = suitDismantled ? 'Dismantling suit sub-assemblies.' : 'Reassembling suit frame.';
+      } else if (q.includes('nano') || q.includes('reactor')) {
+        switchHoloView('nanotech', document.querySelector('[data-view="nanotech"]'));
+        reply = 'Displaying nanotech suit and arc reactor core telemetry.';
+      } else if (q.includes('spider')) {
+        switchHoloView('spiderman', document.querySelector('[data-view="spiderman"]'));
+        reply = 'Displaying Spider-Man emblem and suit matrix.';
+      } else if (q.includes('web')) {
+        switchHoloView('webshooters', document.querySelector('[data-view="webshooters"]'));
+        triggerWebPulse();
+        reply = `Firing holographic ${currentWebMode}.`;
+      } else if (q.includes('avenger')) {
+        switchHoloView('avengers', document.querySelector('[data-view="avengers"]'));
+        reply = 'Opening Avengers tactical dossier.';
       }
+
+      appendAILog(aiName, reply);
+      speakLine(reply);
       input.value = '';
     }
 
-    document.getElementById('cmd-send').onclick = runConsoleCommand;
-    document.getElementById('cmd-input').addEventListener('keydown', e => {
-      if (e.key === 'Enter') runConsoleCommand();
+    document.getElementById('ai-prompt-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendAICommand();
     });
 
-    const btn = document.getElementById('settings-btn');
-    const panel = document.getElementById('settings-panel');
-    btn.onclick = () => {
-      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    // Themes & Fullscreen
+    const themes = ['', 'theme-synthwave', 'theme-crimson'];
+    let themeIdx = 0;
+    function cycleTheme() {
+      themeIdx = (themeIdx + 1) % themes.length;
+      document.body.classList.remove('theme-synthwave', 'theme-crimson');
+      if (themes[themeIdx]) document.body.classList.add(themes[themeIdx]);
+      showToast('HOLO THEME UPDATED');
+    }
+
+    function toggleFullscreenMode() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    const sBtn = document.getElementById('settings-btn');
+    const sPanel = document.getElementById('settings-panel');
+    sBtn.onclick = () => {
+      sPanel.style.display = sPanel.style.display === 'block' ? 'none' : 'block';
     };
-    function toggleWidget(id, visible) {
-      document.getElementById(id).style.display = visible ? 'block' : 'none';
-    }
-    function resetLayout() {
-      document.querySelectorAll('.widget').forEach(w => localStorage.removeItem(w.id));
-      location.reload();
-    }
   </script>
 
+  <!-- Webcam Hand Tracking (Point to Aim, Pinch to Click/Activate) -->
   <script type="module">
     const statusText = document.getElementById('gesture-status');
-    const settingsPanel = document.getElementById('settings-panel');
+    const sPanel = document.getElementById('settings-panel');
 
     if (location.protocol === 'file:') {
       statusText.textContent = 'Host via HTTPS (e.g. GitHub Pages) for Cam';
@@ -869,8 +1124,7 @@
       const cursor = document.getElementById('hand-cursor');
 
       let handLandmarker = null;
-      let grabbedWidget = null;
-      let grabOffsetX = 0, grabOffsetY = 0;
+      let wasPinching = false;
       let palmHoldStart = 0;
       let palmCooldown = false;
 
@@ -942,9 +1196,8 @@
             if (isOpenPalm) {
               if (!palmHoldStart) palmHoldStart = performance.now();
               if (performance.now() - palmHoldStart > 900 && !palmCooldown) {
-                settingsPanel.style.display = settingsPanel.style.display === 'block' ? 'none' : 'block';
+                sPanel.style.display = sPanel.style.display === 'block' ? 'none' : 'block';
                 palmCooldown = true;
-                statusText.textContent = 'Gesture: Settings Toggled';
                 showToast('OPEN PALM // SETTINGS TOGGLED');
               }
             } else {
@@ -952,57 +1205,31 @@
               palmCooldown = false;
             }
 
-            document.querySelectorAll('.widget').forEach(w => w.classList.remove('hand-hover'));
+            let hoveredEl = null;
+            document.querySelectorAll('.holo-target').forEach(el => {
+              el.classList.remove('hand-hover');
+              const r = el.getBoundingClientRect();
+              if (screenX >= r.left && screenX <= r.right && screenY >= r.top && screenY <= r.bottom) {
+                hoveredEl = el;
+              }
+            });
+            if (hoveredEl) hoveredEl.classList.add('hand-hover');
 
             if (isPinching) {
               cursor.classList.add('pinching');
-              statusText.textContent = 'Gesture: Pinch Grab';
-
-              if (!grabbedWidget) {
-                document.querySelectorAll('.widget').forEach(w => {
-                  const r = w.getBoundingClientRect();
-                  if (screenX >= r.left && screenX <= r.right && screenY >= r.top && screenY <= r.bottom) {
-                    grabbedWidget = w;
-                    grabOffsetX = screenX - r.left;
-                    grabOffsetY = screenY - r.top;
-                    w.classList.add('hand-grabbed');
-                    showToast(`GRABBED // ${w.querySelector('.widget-title')?.textContent || 'MODULE'}`);
-                  }
-                });
+              statusText.textContent = 'Gesture: Pinch Select';
+              if (!wasPinching && hoveredEl) {
+                hoveredEl.click();
               }
-
-              if (grabbedWidget) {
-                grabbedWidget.style.left = `${screenX - grabOffsetX}px`;
-                grabbedWidget.style.top = `${screenY - grabOffsetY}px`;
-                grabbedWidget.style.right = 'auto';
-                grabbedWidget.style.bottom = 'auto';
-              }
+              wasPinching = true;
             } else {
               cursor.classList.remove('pinching');
+              wasPinching = false;
               if (!isOpenPalm) statusText.textContent = 'Hand Tracking: Pointing';
-
-              if (grabbedWidget) {
-                grabbedWidget.classList.remove('hand-grabbed');
-                localStorage.setItem(grabbedWidget.id, JSON.stringify({
-                  left: grabbedWidget.style.left, top: grabbedWidget.style.top,
-                  width: grabbedWidget.style.width, height: grabbedWidget.style.height
-                }));
-                grabbedWidget = null;
-              }
-
-              document.querySelectorAll('.widget').forEach(w => {
-                const r = w.getBoundingClientRect();
-                if (screenX >= r.left && screenX <= r.right && screenY >= r.top && screenY <= r.bottom) {
-                  w.classList.add('hand-hover');
-                }
-              });
             }
           } else {
             cursor.style.display = 'none';
-            if (grabbedWidget) {
-              grabbedWidget.classList.remove('hand-grabbed');
-              grabbedWidget = null;
-            }
+            wasPinching = false;
           }
         }
         requestAnimationFrame(predictLoop);
