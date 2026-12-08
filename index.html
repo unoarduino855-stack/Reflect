@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reflect HUD — Gesture Edition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Modular Draggable & Resizable Widget Card */
+    .widget {
+      position: absolute;
+      background: rgba(15, 15, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      padding: 18px 22px;
+      min-width: 190px;
+      min-height: 110px;
+      resize: both;
+      overflow: auto;
+      cursor: grab;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.05);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      z-index: 10;
+    }
+    .widget:hover, .widget.hand-hover {
+      border-color: rgba(0, 229, 255, 0.85);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.22);
+    }
+    .widget.hand-grabbed {
+      border-color: #ff3b5c;
+      box-shadow: 0 0 28px rgba(255, 59, 92, 0.4);
+    }
+    .widget:active { cursor: grabbing; }
+
+    .widget-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    /* 12-Hour Clock & Date */
+    .clock-row { display: flex; align-items: baseline; }
+    #clock-time { font-size: 3.3rem; font-weight: 300; letter-spacing: 1.5px; }
+    #clock-seconds { font-size: 1.25rem; color: #aaa; margin-left: 6px; }
+    #clock-ampm { font-size: 1.15rem; color: #00e5ff; margin-left: 8px; font-weight: 600; }
+    #date-display { font-size: 1.35rem; font-weight: 400; color: #ddd; }
+
+    /* Weather */
+    #weather-temp { font-size: 2.6rem; font-weight: 300; }
+    #weather-desc { font-size: 0.95rem; color: #aaa; margin-top: 4px; }
+
+    /* Feed */
+    #news-list { list-style: none; font-size: 0.92rem; line-height: 1.45; color: #ddd; }
+    #news-list li { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #news-list li:last-child { border-bottom: none; }
+
+    /* Hand Tracking Cursor & Mini Preview */
+    #hand-cursor {
+      position: fixed;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #00e5ff;
+      background: rgba(0, 229, 255, 0.2);
+      box-shadow: 0 0 16px #00e5ff;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+      display: none;
+      transition: width 0.1s, height 0.1s, background 0.1s, border-color 0.1s;
+    }
+    #hand-cursor.pinching {
+      width: 18px;
+      height: 18px;
+      border-color: #ff3b5c;
+      background: rgba(255, 59, 92, 0.65);
+      box-shadow: 0 0 20px #ff3b5c;
+    }
+
+    #cam-box {
+      position: fixed;
+      bottom: 20px;
+      right: 78px;
+      width: 150px;
+      height: 112px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #0a0a0d;
+      z-index: 90;
+    }
+    #webcam, #cam-canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #gesture-status {
+      position: fixed;
+      bottom: 138px;
+      right: 78px;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00e5ff;
+      z-index: 95;
+    }
+
+    /* Settings Button & Drawer */
+    #settings-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 100;
+    }
+    #settings-btn:hover { background: rgba(255,255,255,0.25); }
+
+    #settings-panel {
+      position: fixed;
+      bottom: 78px;
+      right: 20px;
+      background: #111;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 12px;
+      padding: 16px;
+      width: 250px;
+      display: none;
+      z-index: 100;
+    }
+    #settings-panel h3 { font-size: 0.9rem; margin-bottom: 12px; letter-spacing: 0.08em; }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    button.action-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      background: #1b1b22;
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.action-btn:hover { background: #2c2c38; }
+  </style>
+</head>
+<body>
+
+  <!-- Virtual Hand Cursor -->
+  <div id="hand-cursor"></div>
+
+  <!-- Clock Widget -->
+  <div class="widget" id="w-clock" style="top: 30px; left: 30px; width: 340px; height: 140px;">
+    <div class="widget-title">System Time</div>
+    <div class="clock-row">
+      <span id="clock-time">12:00</span>
+      <span id="clock-seconds">00</span>
+      <span id="clock-ampm">AM</span>
+    </div>
+  </div>
+
+  <!-- Date Widget -->
+  <div class="widget" id="w-date" style="top: 190px; left: 30px; width: 340px; height: 110px;">
+    <div class="widget-title">Date</div>
+    <div id="date-display">Loading date...</div>
+  </div>
+
+  <!-- Weather Widget -->
+  <div class="widget" id="w-weather" style="top: 30px; right: 30px; width: 260px; height: 155px;">
+    <div class="widget-title">Local Weather</div>
+    <div id="weather-temp">--°C</div>
+    <div id="weather-desc">Fetching live conditions...</div>
+  </div>
+
+  <!-- Gesture Guide / Feed Widget -->
+  <div class="widget" id="w-news" style="bottom: 30px; left: 30px; width: 390px; height: 220px;">
+    <div class="widget-title">Gesture & HUD Controls</div>
+    <ul id="news-list">
+      <li><strong>Point:</strong> Move glowing cursor in mid-air</li>
+      <li><strong>Pinch (Thumb + Index):</strong> Grab & move any card</li>
+      <li><strong>Open Palm (Hold 1s):</strong> Toggle Settings menu</li>
+      <li><strong>F11:</strong> Fullscreen smart display mode</li>
+    </ul>
+  </div>
+
+  <!-- Webcam Mini HUD & Status -->
+  <div id="gesture-status">Hand Tracking: Standby</div>
+  <div id="cam-box">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="cam-canvas"></canvas>
+  </div>
+
+  <!-- Settings Toggle -->
+  <button id="settings-btn" title="Settings">⚙</button>
+  <div id="settings-panel">
+    <h3>REFLECT SETTINGS</h3>
+    <div class="setting-row"><span>Clock</span><input type="checkbox" checked onchange="toggleWidget('w-clock', this.checked)"></div>
+    <div class="setting-row"><span>Date</span><input type="checkbox" checked onchange="toggleWidget('w-date', this.checked)"></div>
+    <div class="setting-row"><span>Weather</span><input type="checkbox" checked onchange="toggleWidget('w-weather', this.checked)"></div>
+    <div class="setting-row"><span>Controls Feed</span><input type="checkbox" checked onchange="toggleWidget('w-news', this.checked)"></div>
+    <div class="setting-row"><span>Camera Preview</span><input type="checkbox" checked onchange="document.getElementById('cam-box').style.display = this.checked ? 'block' : 'none'"></div>
+    <button class="action-btn" id="start-cam-btn">Enable Hand Tracking</button>
+    <button class="action-btn" onclick="resetLayout()">Reset Layout</button>
+  </div>
+
+  <script type="module">
+    import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_bundle.mjs";
+
+    // 1. Live 12-Hour Clock & Date
+    function updateDateTime() {
+      const now = new Date();
+      let hrs = now.getHours();
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      hrs = hrs % 12;
+      hrs = hrs ? hrs : 12; // 0 becomes 12
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const secs = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('clock-time').textContent = `${hrs}:${mins}`;
+      document.getElementById('clock-seconds').textContent = secs;
+      document.getElementById('clock-ampm').textContent = ampm;
+      document.getElementById('date-display').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // 2. Live Weather via Open-Meteo (No API Key Required)
+    async function fetchWeather(lat = 26.2172, lon = 50.1971) {
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+        const data = await res.json();
+        const temp = Math.round(data.current_weather.temperature);
+        const wind = data.current_weather.windspeed;
+        document.getElementById('weather-temp').textContent = `${temp}°C`;
+        document.getElementById('weather-desc').textContent = `Wind ${wind} km/h • Clear Telemetry`;
+      } catch {
+        document.getElementById('weather-desc').textContent = 'Weather offline';
+      }
+    }
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => fetchWeather(pos.coords.latitude, pos.coords.longitude),
+        () => fetchWeather()
+      );
+    } else {
+      fetchWeather();
+    }
+
+    // 3. Mouse & Touch Dragging + Layout Persistence
+    function saveWidgetState(w) {
+      localStorage.setItem(w.id, JSON.stringify({
+        left: w.style.left, top: w.style.top,
+        width: w.style.width, height: w.style.height
+      }));
+    }
+
+    document.querySelectorAll('.widget').forEach(widget => {
+      const saved = JSON.parse(localStorage.getItem(widget.id) || 'null');
+      if (saved) Object.assign(widget.style, saved);
+
+      let dragging = false, offsetX = 0, offsetY = 0;
+
+      const startDrag = (clientX, clientY) => {
+        const rect = widget.getBoundingClientRect();
+        if (clientX > rect.right - 20 && clientY > rect.bottom - 20) return;
+        dragging = true;
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        widget.style.left = `${clientX - offsetX}px`;
+        widget.style.top = `${clientY - offsetY}px`;
+        widget.style.right = 'auto';
+        widget.style.bottom = 'auto';
+      };
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        saveWidgetState(widget);
+      };
+
+      widget.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      widget.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        startDrag(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', endDrag);
+
+      new ResizeObserver(() => saveWidgetState(widget)).observe(widget);
+    });
+
+    // 4. Settings Controls
+    const btn = document.getElementById('settings-btn');
+    const panel = document.getElementById('settings-panel');
+    btn.onclick = () => {
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    };
+    window.toggleWidget = (id, visible) => {
+      document.getElementById(id).style.display = visible ? 'block' : 'none';
+    };
+    window.resetLayout = () => {
+      document.querySelectorAll('.widget').forEach(w => localStorage.removeItem(w.id));
+      location.reload();
+    };
+
+    // 5. Webcam Hand Tracking & Gesture Engine
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('cam-canvas');
+    const ctx = canvas.getContext('2d');
+    const cursor = document.getElementById('hand-cursor');
+    const statusText = document.getElementById('gesture-status');
+
+    let handLandmarker = null;
+    let grabbedWidget = null;
+    let grabOffsetX = 0, grabOffsetY = 0;
+    let palmHoldStart = 0;
+    let palmCooldown = false;
+
+    async function initHandTracking() {
+      try {
+        statusText.textContent = 'Loading AI Hand Model...';
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 1
+        });
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+        video.srcObject = stream;
+        video.addEventListener('loadeddata', () => {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          statusText.textContent = 'Hand Tracking: Active';
+          predictLoop();
+        });
+      } catch (err) {
+        statusText.textContent = 'Camera Blocked or Unavailable';
+        console.error(err);
+      }
+    }
+
+    function predictLoop() {
+      if (handLandmarker && video.readyState >= 2) {
+        const results = handLandmarker.detectForVideo(video, performance.now());
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (results.landmarks && results.landmarks.length > 0) {
+          const lm = results.landmarks[0];
+
+          // Draw hand skeleton in mini preview
+          ctx.fillStyle = '#00e5ff';
+          for (const pt of lm) {
+            ctx.beginPath();
+            ctx.arc(pt.x * canvas.width, pt.y * canvas.height, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Mirror X coordinate so moving hand right moves cursor right
+          const indexTip = lm[8];
+          const thumbTip = lm[4];
+          const screenX = (1 - indexTip.x) * window.innerWidth;
+          const screenY = indexTip.y * window.innerHeight;
+
+          cursor.style.display = 'block';
+          cursor.style.left = `${screenX}px`;
+          cursor.style.top = `${screenY}px`;
+
+          // Detect Pinch (distance between Thumb Tip #4 and Index Tip #8)
+          const pinchDist = Math.hypot(indexTip.x - thumbTip.x, indexTip.y - thumbTip.y);
+          const isPinching = pinchDist < 0.055;
+
+          // Detect Open Palm (all 4 fingertips above their middle joints)
+          const isOpenPalm =
+            lm[8].y < lm[6].y &&
+            lm[12].y < lm[10].y &&
+            lm[16].y < lm[14].y &&
+            lm[20].y < lm[18].y &&
+            !isPinching;
+
+          if (isOpenPalm) {
+            if (!palmHoldStart) palmHoldStart = performance.now();
+            if (performance.now() - palmHoldStart > 900 && !palmCooldown) {
+              panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+              palmCooldown = true;
+              statusText.textContent = 'Gesture: Settings Toggled';
+            }
+          } else {
+            palmHoldStart = 0;
+            palmCooldown = false;
+          }
+
+          // Hover & Pinch-to-Drag Widgets
+          document.querySelectorAll('.widget').forEach(w => w.classList.remove('hand-hover'));
+
+          if (isPinching) {
+            cursor.classList.add('pinching');
+            statusText.textContent = 'Gesture: Pinch Grab';
+
+            if (!grabbedWidget) {
+              document.querySelectorAll('.widget').forEach(w => {
+                const r = w.getBoundingClientRect();
+                if (screenX >= r.left && screenX <= r.right && screenY >= r.top && screenY <= r.bottom) {
+                  grabbedWidget = w;
+                  grabOffsetX = screenX - r.left;
+                  grabOffsetY = screenY - r.top;
+                  w.classList.add('hand-grabbed');
+                }
+              });
+            }
+
+            if (grabbedWidget) {
+              grabbedWidget.style.left = `${screenX - grabOffsetX}px`;
+              grabbedWidget.style.top = `${screenY - grabOffsetY}px`;
+              grabbedWidget.style.right = 'auto';
+              grabbedWidget.style.bottom = 'auto';
+            }
+          } else {
+            cursor.classList.remove('pinching');
+            if (!isOpenPalm) statusText.textContent = 'Hand Tracking: Pointing';
+
+            if (grabbedWidget) {
+              grabbedWidget.classList.remove('hand-grabbed');
+              saveWidgetState(grabbedWidget);
+              grabbedWidget = null;
+            }
+
+            document.querySelectorAll('.widget').forEach(w => {
+              const r = w.getBoundingClientRect();
+              if (screenX >= r.left && screenX <= r.right && screenY >= r.top && screenY <= r.bottom) {
+                w.classList.add('hand-hover');
+              }
+            });
+          }
+        } else {
+          cursor.style.display = 'none';
+          if (grabbedWidget) {
+            grabbedWidget.classList.remove('hand-grabbed');
+            saveWidgetState(grabbedWidget);
+            grabbedWidget = null;
+          }
+        }
+      }
+      requestAnimationFrame(predictLoop);
+    }
+
+    document.getElementById('start-cam-btn').onclick = initHandTracking;
+    // Automatically start webcam hand tracking on load
+    initHandTracking();
+  </script>
+</body>
+</html>
