@@ -3,35 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REFLECT // J.A.R.V.I.S. HUD</title>
+  <title>REFLECT // NEON COMMAND HUD</title>
   <style>
     :root {
-      --hud-primary: #00e5ff;
-      --hud-secondary: #ff2e55;
-      --hud-glow: rgba(0, 229, 255, 0.25);
-      --hud-panel: rgba(10, 14, 22, 0.82);
-      --hud-border: rgba(0, 229, 255, 0.35);
+      --hud-primary: #00f5d4;
+      --hud-secondary: #ff2a85;
+      --hud-accent: #9b5de5;
+      --hud-glow: rgba(0, 245, 212, 0.28);
+      --hud-panel: rgba(20, 16, 46, 0.78);
+      --hud-border: rgba(0, 245, 212, 0.45);
+      --bg-grad:
+        radial-gradient(circle at 15% 20%, rgba(155, 93, 229, 0.42), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(255, 42, 133, 0.36), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(0, 187, 249, 0.34), transparent 50%),
+        linear-gradient(135deg, #12092b 0%, #1c1042 45%, #0d1b3e 100%);
+    }
+
+    body.theme-synthwave {
+      --hud-primary: #ffbe0b;
+      --hud-secondary: #ff006e;
+      --hud-accent: #3a86ff;
+      --hud-glow: rgba(255, 190, 11, 0.28);
+      --hud-panel: rgba(34, 12, 48, 0.8);
+      --hud-border: rgba(255, 190, 11, 0.48);
+      --bg-grad:
+        radial-gradient(circle at 20% 25%, rgba(255, 0, 110, 0.4), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(255, 190, 11, 0.32), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(58, 134, 255, 0.38), transparent 55%),
+        linear-gradient(135deg, #240836 0%, #3b0d4a 50%, #16103c 100%);
     }
 
     body.theme-crimson {
-      --hud-primary: #ff2e55;
+      --hud-primary: #ff4d6d;
       --hud-secondary: #00e5ff;
-      --hud-glow: rgba(255, 46, 85, 0.28);
-      --hud-panel: rgba(20, 10, 14, 0.84);
-      --hud-border: rgba(255, 46, 85, 0.42);
+      --hud-accent: #ff9f1c;
+      --hud-glow: rgba(255, 77, 109, 0.32);
+      --hud-panel: rgba(38, 10, 22, 0.8);
+      --hud-border: rgba(255, 77, 109, 0.48);
+      --bg-grad:
+        radial-gradient(circle at 18% 20%, rgba(255, 77, 109, 0.42), transparent 45%),
+        radial-gradient(circle at 82% 25%, rgba(255, 159, 28, 0.32), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(0, 229, 255, 0.25), transparent 50%),
+        linear-gradient(135deg, #2b0716 0%, #420b22 50%, #1a0d2e 100%);
     }
 
-    /* Desktop Overlay / Floating Mode */
     body.desktop-mode {
-      background: #000000;
-    }
-    body.desktop-mode .hud-bg {
-      opacity: 0;
-    }
-    body.desktop-mode .widget {
-      background: rgba(8, 11, 18, 0.72);
-      backdrop-filter: blur(16px);
-      border-radius: 18px;
+      --bg-grad:
+        radial-gradient(circle at 25% 20%, rgba(155, 93, 229, 0.24), transparent 50%),
+        radial-gradient(circle at 75% 80%, rgba(0, 245, 212, 0.2), transparent 50%),
+        linear-gradient(135deg, #140c2e 0%, #101d3b 100%);
     }
 
     body.no-grid .hud-bg {
@@ -41,33 +61,25 @@
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 
     body {
-      background: #020408;
-      color: #f4f8ff;
+      background: var(--bg-grad);
+      color: #ffffff;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       height: 100vh;
       overflow: hidden;
       position: relative;
-      transition: background 0.25s ease;
+      transition: background 0.35s ease;
     }
 
     .hud-bg {
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(0, 229, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 229, 255, 0.045) 1px, transparent 1px),
-        radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.08), transparent 65%);
-      background-size: 48px 48px, 48px 48px, 100% 100%;
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 46px 46px;
       pointer-events: none;
       transition: opacity 0.25s ease;
       z-index: 1;
-    }
-
-    body.theme-crimson .hud-bg {
-      background-image:
-        linear-gradient(to right, rgba(255, 46, 85, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 46, 85, 0.05) 1px, transparent 1px),
-        radial-gradient(circle at 50% 45%, rgba(255, 46, 85, 0.09), transparent 65%);
     }
 
     .hud-topbar {
@@ -76,26 +88,27 @@
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 18px;
+      gap: 16px;
       align-items: center;
-      padding: 6px 18px;
+      padding: 6px 20px;
       border-radius: 999px;
       background: var(--hud-panel);
       border: 1px solid var(--hud-border);
-      box-shadow: 0 0 20px var(--hud-glow);
+      box-shadow: 0 0 22px var(--hud-glow);
       font-size: 0.72rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--hud-primary);
+      backdrop-filter: blur(12px);
       z-index: 50;
     }
     .hud-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: var(--hud-primary);
-      box-shadow: 0 0 10px var(--hud-primary);
-      animation: pulseDot 2s infinite;
+      background: var(--hud-secondary);
+      box-shadow: 0 0 12px var(--hud-secondary);
+      animation: pulseDot 1.8s infinite;
     }
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -110,12 +123,12 @@
       background: var(--hud-panel);
       border: 1px solid var(--hud-secondary);
       color: #fff;
-      padding: 6px 16px;
-      border-radius: 8px;
+      padding: 6px 18px;
+      border-radius: 999px;
       font-size: 0.75rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      box-shadow: 0 0 18px rgba(255, 46, 85, 0.35);
+      box-shadow: 0 0 20px var(--hud-glow);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
@@ -130,16 +143,16 @@
       position: absolute;
       background: var(--hud-panel);
       border: 1px solid var(--hud-border);
-      border-radius: 16px;
-      padding: 18px 22px;
-      min-width: 200px;
-      min-height: 110px;
+      border-radius: 18px;
+      padding: 16px 20px;
+      min-width: 195px;
+      min-height: 105px;
       resize: both;
       overflow: auto;
       cursor: grab;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 0 24px var(--hud-glow), inset 0 0 18px rgba(255, 255, 255, 0.02);
-      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s, background 0.25s;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 22px var(--hud-glow);
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
       z-index: 10;
     }
     .widget::before {
@@ -148,17 +161,17 @@
       top: 0;
       left: 16px;
       right: 16px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--hud-primary), transparent);
-      opacity: 0.75;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--hud-primary), var(--hud-secondary), var(--hud-accent));
     }
     .widget:hover, .widget.hand-hover {
       border-color: var(--hud-primary);
-      box-shadow: 0 0 28px var(--hud-glow);
+      box-shadow: 0 0 30px var(--hud-glow);
     }
     .widget.hand-grabbed {
       border-color: var(--hud-secondary);
-      box-shadow: 0 0 32px rgba(255, 46, 85, 0.45);
+      box-shadow: 0 0 34px rgba(255, 42, 133, 0.5);
       transform: scale(1.02);
     }
     .widget:active { cursor: grabbing; }
@@ -169,63 +182,156 @@
       letter-spacing: 0.16em;
       color: var(--hud-primary);
       margin-bottom: 8px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
+    /* Clock & Date */
     .clock-row { display: flex; align-items: baseline; }
-    #clock-time { font-size: 3.4rem; font-weight: 300; letter-spacing: 2px; text-shadow: 0 0 16px var(--hud-glow); }
-    #clock-seconds { font-size: 1.25rem; color: #9fb3c8; margin-left: 6px; }
+    #clock-time { font-size: 3.2rem; font-weight: 300; letter-spacing: 2px; text-shadow: 0 0 18px var(--hud-glow); }
+    #clock-seconds { font-size: 1.2rem; color: #d8e4ff; margin-left: 6px; }
     #clock-ampm {
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: var(--hud-secondary);
       margin-left: 10px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.1em;
     }
-    #date-display { font-size: 1.25rem; font-weight: 400; color: #e2ecf8; }
+    #date-display { font-size: 1.15rem; font-weight: 500; color: #f0f5ff; }
 
-    #weather-temp { font-size: 2.7rem; font-weight: 300; color: #fff; }
-    #weather-desc { font-size: 0.9rem; color: #9fb3c8; margin-top: 4px; }
+    /* Weather */
+    #weather-temp { font-size: 2.5rem; font-weight: 300; color: #fff; }
+    #weather-desc { font-size: 0.88rem; color: #d2def7; margin-top: 4px; }
 
-    #news-list { list-style: none; font-size: 0.9rem; line-height: 1.45; color: #dce7f5; }
-    #news-list li { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    #news-list li:last-child { border-bottom: none; }
-
-    .cmd-bar {
+    /* Notes & Reminders */
+    .note-input-row {
       display: flex;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
-    #cmd-input {
+    .hud-input {
       flex: 1;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(10, 12, 28, 0.65);
       border: 1px solid var(--hud-border);
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 6px 9px;
       color: #fff;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       outline: none;
     }
-    #cmd-input:focus { border-color: var(--hud-primary); }
-    #cmd-send {
-      background: var(--hud-primary);
-      color: #020408;
+    .hud-input:focus { border-color: var(--hud-primary); }
+    .hud-btn {
+      background: linear-gradient(135deg, var(--hud-primary), var(--hud-accent));
+      color: #090b18;
       border: none;
       border-radius: 8px;
-      padding: 0 12px;
+      padding: 6px 11px;
       font-weight: 700;
       font-size: 0.75rem;
-      letter-spacing: 0.08em;
       cursor: pointer;
     }
+    .hud-btn.secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid var(--hud-border);
+    }
+    #notes-list {
+      list-style: none;
+      max-height: 135px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+    }
+    .note-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .note-item span { cursor: pointer; flex: 1; }
+    .note-item.done span { text-decoration: line-through; opacity: 0.55; }
+    .note-del {
+      background: none;
+      border: none;
+      color: var(--hud-secondary);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+    }
 
+    /* Quick System Timer */
+    #timer-display {
+      font-size: 2.3rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--hud-primary);
+      text-align: center;
+      margin: 4px 0 10px;
+    }
+    #timer-display.done-flash {
+      color: var(--hud-secondary);
+      animation: pulseDot 0.6s infinite;
+    }
+    .timer-controls, .timer-presets {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .timer-presets { margin-top: 8px; }
+
+    /* Mood / Vibe Reactor */
+    .vibe-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .vibe-btn {
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--hud-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .vibe-btn.active {
+      background: var(--hud-secondary);
+      border-color: var(--hud-secondary);
+      color: #fff;
+    }
+
+    /* Quick Counter */
+    #counter-val {
+      font-size: 2.4rem;
+      font-weight: 700;
+      text-align: center;
+      color: #fff;
+      margin: 2px 0 8px;
+    }
+    .counter-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    /* Console Widget */
+    #news-list { list-style: none; font-size: 0.85rem; line-height: 1.4; color: #eef4ff; }
+    #news-list li { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    #news-list li:last-child { border-bottom: none; }
+    .cmd-bar { display: flex; gap: 8px; margin-top: 10px; }
+
+    /* Hand Cursor & Camera */
     #hand-cursor {
       position: fixed;
       width: 28px;
       height: 28px;
       border-radius: 50%;
       border: 2px solid var(--hud-primary);
-      background: rgba(0, 229, 255, 0.18);
+      background: rgba(0, 245, 212, 0.22);
       box-shadow: 0 0 18px var(--hud-primary);
       pointer-events: none;
       transform: translate(-50%, -50%);
@@ -237,7 +343,7 @@
       width: 18px;
       height: 18px;
       border-color: var(--hud-secondary);
-      background: rgba(255, 46, 85, 0.65);
+      background: rgba(255, 42, 133, 0.7);
       box-shadow: 0 0 22px var(--hud-secondary);
     }
 
@@ -250,8 +356,8 @@
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--hud-border);
-      box-shadow: 0 0 16px var(--hud-glow);
-      background: #080b10;
+      box-shadow: 0 0 18px var(--hud-glow);
+      background: rgba(14, 16, 36, 0.85);
       z-index: 90;
     }
     #webcam, #cam-canvas {
@@ -286,22 +392,22 @@
       height: 46px;
       font-size: 1.2rem;
       cursor: pointer;
-      box-shadow: 0 0 16px var(--hud-glow);
+      box-shadow: 0 0 18px var(--hud-glow);
       z-index: 100;
     }
-    #settings-btn:hover { background: rgba(0, 229, 255, 0.15); }
 
     #settings-panel {
       position: fixed;
       bottom: 78px;
       right: 20px;
-      background: #0b0f17;
+      background: rgba(18, 16, 44, 0.94);
       border: 1px solid var(--hud-border);
-      box-shadow: 0 0 24px var(--hud-glow);
+      box-shadow: 0 0 26px var(--hud-glow);
       border-radius: 14px;
       padding: 16px;
-      width: 260px;
+      width: 265px;
       display: none;
+      backdrop-filter: blur(14px);
       z-index: 100;
     }
     #settings-panel h3 {
@@ -314,21 +420,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.88rem;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
     }
     button.action-btn {
       width: 100%;
-      margin-top: 8px;
+      margin-top: 7px;
       padding: 8px;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       color: #fff;
       border: 1px solid var(--hud-border);
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
-    button.action-btn:hover { background: rgba(0, 229, 255, 0.16); }
+    button.action-btn:hover { background: rgba(255, 255, 255, 0.18); }
   </style>
 </head>
 <body>
@@ -336,14 +442,15 @@
 
   <div class="hud-topbar">
     <span class="hud-dot"></span>
-    <span>REFLECT HUD // ONLINE</span>
+    <span>REFLECT HUD // AURORA</span>
     <span id="hud-mode-tag">STAND DISPLAY</span>
   </div>
 
   <div id="gesture-toast">GESTURE TRIGGERED</div>
   <div id="hand-cursor"></div>
 
-  <div class="widget" id="w-clock" style="top: 68px; left: 30px; width: 340px; height: 140px;">
+  <!-- 1. Clock -->
+  <div class="widget" id="w-clock" style="top: 62px; left: 24px; width: 315px; height: 132px;">
     <div class="widget-title">System Time</div>
     <div class="clock-row">
       <span id="clock-time">12:00</span>
@@ -352,28 +459,77 @@
     </div>
   </div>
 
-  <div class="widget" id="w-date" style="top: 226px; left: 30px; width: 340px; height: 105px;">
+  <!-- 2. Date -->
+  <div class="widget" id="w-date" style="top: 206px; left: 24px; width: 315px; height: 96px;">
     <div class="widget-title">Date</div>
     <div id="date-display">Loading date...</div>
   </div>
 
-  <div class="widget" id="w-weather" style="top: 68px; right: 30px; width: 270px; height: 155px;">
+  <!-- 3. Weather -->
+  <div class="widget" id="w-weather" style="top: 62px; right: 24px; width: 255px; height: 145px;">
     <div class="widget-title">Local Weather</div>
     <div id="weather-temp">--°C</div>
     <div id="weather-desc">Fetching live conditions...</div>
   </div>
 
-  <div class="widget" id="w-news" style="bottom: 30px; left: 30px; width: 410px; height: 245px;">
+  <!-- 4. Live Notes & Reminders -->
+  <div class="widget" id="w-notes" style="top: 62px; left: 360px; width: 330px; height: 240px;">
+    <div class="widget-title">Notes &amp; Reminders</div>
+    <div class="note-input-row">
+      <input id="note-input" class="hud-input" type="text" placeholder="Add a reminder or note..." />
+      <button id="note-add" class="hud-btn">+</button>
+    </div>
+    <ul id="notes-list"></ul>
+  </div>
+
+  <!-- 5. Quick System Timer -->
+  <div class="widget" id="w-timer" style="top: 222px; right: 24px; width: 255px; height: 185px;">
+    <div class="widget-title">Quick Timer</div>
+    <div id="timer-display">05:00</div>
+    <div class="timer-controls">
+      <button id="timer-toggle" class="hud-btn">Start</button>
+      <button id="timer-reset" class="hud-btn secondary">Reset</button>
+    </div>
+    <div class="timer-presets">
+      <button class="hud-btn secondary" onclick="setTimerSeconds(60)">1m</button>
+      <button class="hud-btn secondary" onclick="setTimerSeconds(300)">5m</button>
+      <button class="hud-btn secondary" onclick="setTimerSeconds(600)">10m</button>
+    </div>
+  </div>
+
+  <!-- 6. Vibe / Mode Reactor -->
+  <div class="widget" id="w-vibe" style="bottom: 24px; left: 430px; width: 250px; height: 155px;">
+    <div class="widget-title">Vibe Reactor</div>
+    <div class="vibe-grid">
+      <button class="vibe-btn active" onclick="setVibe('HYPER FOCUS', this)">HYPER FOCUS</button>
+      <button class="vibe-btn" onclick="setVibe('ARCADE MODE', this)">ARCADE MODE</button>
+      <button class="vibe-btn" onclick="setVibe('CHILL ORBIT', this)">CHILL ORBIT</button>
+      <button class="vibe-btn" onclick="setVibe('TURBO LAB', this)">TURBO LAB</button>
+    </div>
+  </div>
+
+  <!-- 7. Quick Counter -->
+  <div class="widget" id="w-counter" style="bottom: 24px; left: 700px; width: 205px; height: 150px;">
+    <div class="widget-title">XP / Counter</div>
+    <div id="counter-val">0</div>
+    <div class="counter-row">
+      <button class="hud-btn" onclick="stepCounter(1)">+1</button>
+      <button class="hud-btn" onclick="stepCounter(5)">+5</button>
+      <button class="hud-btn secondary" onclick="stepCounter(0, true)">0</button>
+    </div>
+  </div>
+
+  <!-- 8. Console & Gestures -->
+  <div class="widget" id="w-news" style="bottom: 24px; left: 24px; width: 385px; height: 220px;">
     <div class="widget-title">HUD Console &amp; Gestures</div>
     <ul id="news-list">
-      <li><strong>Point:</strong> Move glowing cursor in mid-air</li>
-      <li><strong>Pinch (Thumb + Index):</strong> Grab &amp; move any card</li>
-      <li><strong>Open Palm (Hold 1s):</strong> Toggle Settings menu</li>
-      <li>Commands: <code>desktop</code>, <code>grid</code>, <code>crimson</code>, <code>cyan</code>, <code>fullscreen</code></li>
+      <li><strong>Point / Pinch:</strong> Move &amp; grab cards in mid-air</li>
+      <li><strong>Open Palm (1s):</strong> Toggle Settings menu</li>
+      <li>Commands: <code>desktop</code>, <code>synthwave</code>, <code>crimson</code>, <code>aurora</code>, <code>fullscreen</code></li>
     </ul>
     <div class="cmd-bar">
-      <input id="cmd-input" type="text" placeholder="Type desktop, grid, crimson, cyan, fullscreen, or a note..." />
-      <button id="cmd-send">EXEC</button>
+      <input id="cmd-input" class="hud-input" type="text" placeholder="Type command or quick log..." />
+      <button id="cmd-send" class="hud-btn">EXEC</button>
     </div>
   </div>
 
@@ -389,10 +545,14 @@
     <div class="setting-row"><span>Clock</span><input type="checkbox" checked onchange="toggleWidget('w-clock', this.checked)"></div>
     <div class="setting-row"><span>Date</span><input type="checkbox" checked onchange="toggleWidget('w-date', this.checked)"></div>
     <div class="setting-row"><span>Weather</span><input type="checkbox" checked onchange="toggleWidget('w-weather', this.checked)"></div>
+    <div class="setting-row"><span>Notes &amp; Reminders</span><input type="checkbox" checked onchange="toggleWidget('w-notes', this.checked)"></div>
+    <div class="setting-row"><span>Quick Timer</span><input type="checkbox" checked onchange="toggleWidget('w-timer', this.checked)"></div>
+    <div class="setting-row"><span>Vibe Reactor</span><input type="checkbox" checked onchange="toggleWidget('w-vibe', this.checked)"></div>
+    <div class="setting-row"><span>XP / Counter</span><input type="checkbox" checked onchange="toggleWidget('w-counter', this.checked)"></div>
     <div class="setting-row"><span>HUD Console</span><input type="checkbox" checked onchange="toggleWidget('w-news', this.checked)"></div>
     <div class="setting-row"><span>Camera Preview</span><input type="checkbox" checked onchange="document.getElementById('cam-box').style.display = this.checked ? 'block' : 'none'"></div>
     <button class="action-btn" onclick="toggleDesktopMode()">Toggle Desktop Floating Mode</button>
-    <button class="action-btn" onclick="toggleTheme()">Switch HUD Theme (Cyan / Crimson)</button>
+    <button class="action-btn" onclick="cycleTheme()">Cycle Color Theme (Aurora / Synth / Crimson)</button>
     <button class="action-btn" id="start-cam-btn">Enable Hand Tracking</button>
     <button class="action-btn" onclick="resetLayout()">Reset Layout</button>
   </div>
@@ -405,9 +565,10 @@
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
     }
 
+    // 1. 12-Hour Clock & Date
     function updateDateTime() {
       const now = new Date();
       let hrs = now.getHours();
@@ -427,6 +588,7 @@
     setInterval(updateDateTime, 1000);
     updateDateTime();
 
+    // 2. Live Weather
     async function fetchWeather(lat = 26.4207, lon = 50.0888) {
       try {
         const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
@@ -434,7 +596,7 @@
         const temp = Math.round(data.current_weather.temperature);
         const wind = data.current_weather.windspeed;
         document.getElementById('weather-temp').textContent = `${temp}°C`;
-        document.getElementById('weather-desc').textContent = `Wind ${wind} km/h • Telemetry Live`;
+        document.getElementById('weather-desc').textContent = `Wind ${wind} km/h • Live`;
       } catch {
         document.getElementById('weather-desc').textContent = 'Weather offline';
       }
@@ -448,6 +610,118 @@
       fetchWeather();
     }
 
+    // 3. Live Notes & Reminders
+    const notesListEl = document.getElementById('notes-list');
+    const noteInputEl = document.getElementById('note-input');
+    let notes = JSON.parse(localStorage.getItem('reflect_notes_v1') || '[{"text":"Test hand pinch on a card","done":false}]');
+
+    function renderNotes() {
+      localStorage.setItem('reflect_notes_v1', JSON.stringify(notes));
+      notesListEl.innerHTML = '';
+      notes.forEach((n, idx) => {
+        const li = document.createElement('li');
+        li.className = `note-item ${n.done ? 'done' : ''}`;
+        const span = document.createElement('span');
+        span.textContent = n.text;
+        span.onclick = () => {
+          notes[idx].done = !notes[idx].done;
+          renderNotes();
+        };
+        const del = document.createElement('button');
+        del.className = 'note-del';
+        del.textContent = '×';
+        del.onclick = () => {
+          notes.splice(idx, 1);
+          renderNotes();
+        };
+        li.appendChild(span);
+        li.appendChild(del);
+        notesListEl.appendChild(li);
+      });
+    }
+
+    function addNote() {
+      const txt = noteInputEl.value.trim();
+      if (!txt) return;
+      notes.unshift({ text: txt, done: false });
+      noteInputEl.value = '';
+      renderNotes();
+      showToast('REMINDER SAVED');
+    }
+
+    document.getElementById('note-add').onclick = addNote;
+    noteInputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') addNote();
+    });
+    renderNotes();
+
+    // 4. Quick System Timer
+    let timerSeconds = 300;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById('timer-display');
+    const timerToggleBtn = document.getElementById('timer-toggle');
+
+    function renderTimer() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    function setTimerSeconds(sec) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerToggleBtn.textContent = 'Start';
+      timerDisplay.classList.remove('done-flash');
+      timerSeconds = sec;
+      renderTimer();
+    }
+
+    timerToggleBtn.onclick = () => {
+      timerDisplay.classList.remove('done-flash');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerToggleBtn.textContent = 'Start';
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 300;
+        timerToggleBtn.textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            renderTimer();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerToggleBtn.textContent = 'Start';
+            timerDisplay.classList.add('done-flash');
+            showToast('TIMER COMPLETE!');
+          }
+        }, 1000);
+      }
+    };
+
+    document.getElementById('timer-reset').onclick = () => setTimerSeconds(300);
+    renderTimer();
+
+    // 5. Vibe Reactor & Counter
+    function setVibe(label, btnEl) {
+      document.querySelectorAll('.vibe-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      modeTag.textContent = label;
+      showToast(`VIBE: ${label}`);
+    }
+
+    let counterVal = Number(localStorage.getItem('reflect_counter_v1') || '0');
+    const counterEl = document.getElementById('counter-val');
+    counterEl.textContent = counterVal;
+
+    function stepCounter(delta, reset = false) {
+      counterVal = reset ? 0 : counterVal + delta;
+      localStorage.setItem('reflect_counter_v1', String(counterVal));
+      counterEl.textContent = counterVal;
+    }
+
+    // 6. Drag & Resize Persistence
     function saveWidgetState(w) {
       localStorage.setItem(w.id, JSON.stringify({
         left: w.style.left, top: w.style.top,
@@ -501,20 +775,30 @@
       new ResizeObserver(() => saveWidgetState(widget)).observe(widget);
     });
 
+    // 7. Themes & Console
+    const themes = ['', 'theme-synthwave', 'theme-crimson'];
+    let themeIdx = 0;
+    function applyTheme(name) {
+      document.body.classList.remove('theme-synthwave', 'theme-crimson');
+      if (name === 'synthwave') {
+        document.body.classList.add('theme-synthwave');
+        showToast('SYNTHWAVE THEME');
+      } else if (name === 'crimson') {
+        document.body.classList.add('theme-crimson');
+        showToast('CRIMSON NEON THEME');
+      } else {
+        showToast('AURORA THEME');
+      }
+    }
+    function cycleTheme() {
+      themeIdx = (themeIdx + 1) % themes.length;
+      const cls = themes[themeIdx];
+      applyTheme(cls === 'theme-synthwave' ? 'synthwave' : cls === 'theme-crimson' ? 'crimson' : 'aurora');
+    }
     function toggleDesktopMode() {
       const active = document.body.classList.toggle('desktop-mode');
       modeTag.textContent = active ? 'DESKTOP HUD' : 'STAND DISPLAY';
       showToast(active ? 'DESKTOP HUD MODE ON' : 'STAND DISPLAY MODE ON');
-    }
-
-    function toggleTheme(forceCrimson) {
-      if (typeof forceCrimson === 'boolean') {
-        document.body.classList.toggle('theme-crimson', forceCrimson);
-      } else {
-        document.body.classList.toggle('theme-crimson');
-      }
-      const isCrimson = document.body.classList.contains('theme-crimson');
-      showToast(isCrimson ? 'CRIMSON HUD ACTIVE' : 'CYAN HUD ACTIVE');
     }
 
     function runConsoleCommand() {
@@ -524,16 +808,11 @@
       const cmd = raw.toLowerCase();
       const list = document.getElementById('news-list');
 
-      if (cmd === 'desktop') {
-        toggleDesktopMode();
-      } else if (cmd === 'grid') {
-        const hidden = document.body.classList.toggle('no-grid');
-        showToast(hidden ? 'GRID HIDDEN' : 'GRID SHOWN');
-      } else if (cmd === 'crimson') {
-        toggleTheme(true);
-      } else if (cmd === 'cyan') {
-        toggleTheme(false);
-      } else if (cmd === 'fullscreen') {
+      if (cmd === 'desktop') toggleDesktopMode();
+      else if (cmd === 'synthwave') applyTheme('synthwave');
+      else if (cmd === 'crimson') applyTheme('crimson');
+      else if (cmd === 'aurora') applyTheme('aurora');
+      else if (cmd === 'fullscreen') {
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen?.().catch(() => {});
           showToast('FULLSCREEN ENGAGED');
@@ -566,10 +845,7 @@
       document.getElementById(id).style.display = visible ? 'block' : 'none';
     }
     function resetLayout() {
-      localStorage.removeItem('w-clock');
-      localStorage.removeItem('w-date');
-      localStorage.removeItem('w-weather');
-      localStorage.removeItem('w-news');
+      document.querySelectorAll('.widget').forEach(w => localStorage.removeItem(w.id));
       location.reload();
     }
   </script>
@@ -637,7 +913,7 @@
 
           if (results.landmarks && results.landmarks.length > 0) {
             const lm = results.landmarks[0];
-            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--hud-primary').trim() || '#00e5ff';
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--hud-primary').trim() || '#00f5d4';
             for (const pt of lm) {
               ctx.beginPath();
               ctx.arc(pt.x * canvas.width, pt.y * canvas.height, 4, 0, Math.PI * 2);
