@@ -21,6 +21,23 @@
       --hud-border: rgba(255, 46, 85, 0.42);
     }
 
+    /* Desktop Overlay / Floating Mode */
+    body.desktop-mode {
+      background: #000000;
+    }
+    body.desktop-mode .hud-bg {
+      opacity: 0;
+    }
+    body.desktop-mode .widget {
+      background: rgba(8, 11, 18, 0.72);
+      backdrop-filter: blur(16px);
+      border-radius: 18px;
+    }
+
+    body.no-grid .hud-bg {
+      opacity: 0;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 
     body {
@@ -30,9 +47,9 @@
       height: 100vh;
       overflow: hidden;
       position: relative;
+      transition: background 0.25s ease;
     }
 
-    /* Animated Sci-Fi Grid & Subtle Scanline */
     .hud-bg {
       position: fixed;
       inset: 0;
@@ -42,6 +59,7 @@
         radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.08), transparent 65%);
       background-size: 48px 48px, 48px 48px, 100% 100%;
       pointer-events: none;
+      transition: opacity 0.25s ease;
       z-index: 1;
     }
 
@@ -52,7 +70,6 @@
         radial-gradient(circle at 50% 45%, rgba(255, 46, 85, 0.09), transparent 65%);
     }
 
-    /* Top HUD Header Strip */
     .hud-topbar {
       position: fixed;
       top: 12px;
@@ -85,7 +102,6 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
-    /* Gesture Banner Toast */
     #gesture-toast {
       position: fixed;
       top: 52px;
@@ -110,7 +126,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Modular HUD Widgets */
     .widget {
       position: absolute;
       background: var(--hud-panel);
@@ -124,7 +139,7 @@
       cursor: grab;
       backdrop-filter: blur(12px);
       box-shadow: 0 0 24px var(--hud-glow), inset 0 0 18px rgba(255, 255, 255, 0.02);
-      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s, background 0.25s;
       z-index: 10;
     }
     .widget::before {
@@ -157,7 +172,6 @@
       font-weight: 600;
     }
 
-    /* 12-Hour Clock & Date */
     .clock-row { display: flex; align-items: baseline; }
     #clock-time { font-size: 3.4rem; font-weight: 300; letter-spacing: 2px; text-shadow: 0 0 16px var(--hud-glow); }
     #clock-seconds { font-size: 1.25rem; color: #9fb3c8; margin-left: 6px; }
@@ -170,11 +184,9 @@
     }
     #date-display { font-size: 1.25rem; font-weight: 400; color: #e2ecf8; }
 
-    /* Weather */
     #weather-temp { font-size: 2.7rem; font-weight: 300; color: #fff; }
     #weather-desc { font-size: 0.9rem; color: #9fb3c8; margin-top: 4px; }
 
-    /* Feed & Command Input */
     #news-list { list-style: none; font-size: 0.9rem; line-height: 1.45; color: #dce7f5; }
     #news-list li { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
     #news-list li:last-child { border-bottom: none; }
@@ -207,7 +219,6 @@
       cursor: pointer;
     }
 
-    /* Virtual Hand Cursor & Trail */
     #hand-cursor {
       position: fixed;
       width: 28px;
@@ -263,7 +274,6 @@
       text-align: right;
     }
 
-    /* Settings Button & Drawer */
     #settings-btn {
       position: fixed;
       bottom: 20px;
@@ -290,7 +300,7 @@
       box-shadow: 0 0 24px var(--hud-glow);
       border-radius: 14px;
       padding: 16px;
-      width: 255px;
+      width: 260px;
       display: none;
       z-index: 100;
     }
@@ -359,10 +369,10 @@
       <li><strong>Point:</strong> Move glowing cursor in mid-air</li>
       <li><strong>Pinch (Thumb + Index):</strong> Grab &amp; move any card</li>
       <li><strong>Open Palm (Hold 1s):</strong> Toggle Settings menu</li>
-      <li>Try typing <code>crimson</code>, <code>cyan</code>, or <code>fullscreen</code> below</li>
+      <li>Commands: <code>desktop</code>, <code>grid</code>, <code>crimson</code>, <code>cyan</code>, <code>fullscreen</code></li>
     </ul>
     <div class="cmd-bar">
-      <input id="cmd-input" type="text" placeholder="Type command or note (e.g. crimson, cyan, fullscreen)..." />
+      <input id="cmd-input" type="text" placeholder="Type desktop, grid, crimson, cyan, fullscreen, or a note..." />
       <button id="cmd-send">EXEC</button>
     </div>
   </div>
@@ -381,6 +391,7 @@
     <div class="setting-row"><span>Weather</span><input type="checkbox" checked onchange="toggleWidget('w-weather', this.checked)"></div>
     <div class="setting-row"><span>HUD Console</span><input type="checkbox" checked onchange="toggleWidget('w-news', this.checked)"></div>
     <div class="setting-row"><span>Camera Preview</span><input type="checkbox" checked onchange="document.getElementById('cam-box').style.display = this.checked ? 'block' : 'none'"></div>
+    <button class="action-btn" onclick="toggleDesktopMode()">Toggle Desktop Floating Mode</button>
     <button class="action-btn" onclick="toggleTheme()">Switch HUD Theme (Cyan / Crimson)</button>
     <button class="action-btn" id="start-cam-btn">Enable Hand Tracking</button>
     <button class="action-btn" onclick="resetLayout()">Reset Layout</button>
@@ -388,6 +399,7 @@
 
   <script>
     const toastEl = document.getElementById('gesture-toast');
+    const modeTag = document.getElementById('hud-mode-tag');
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -396,7 +408,6 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
     }
 
-    // 1. Live 12-Hour Clock & Date
     function updateDateTime() {
       const now = new Date();
       let hrs = now.getHours();
@@ -416,7 +427,6 @@
     setInterval(updateDateTime, 1000);
     updateDateTime();
 
-    // 2. Live Weather via Open-Meteo
     async function fetchWeather(lat = 26.4207, lon = 50.0888) {
       try {
         const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
@@ -438,7 +448,6 @@
       fetchWeather();
     }
 
-    // 3. Mouse & Touch Dragging + Layout Persistence
     function saveWidgetState(w) {
       localStorage.setItem(w.id, JSON.stringify({
         left: w.style.left, top: w.style.top,
@@ -492,7 +501,12 @@
       new ResizeObserver(() => saveWidgetState(widget)).observe(widget);
     });
 
-    // 4. Console Command Bar & Theme Controls
+    function toggleDesktopMode() {
+      const active = document.body.classList.toggle('desktop-mode');
+      modeTag.textContent = active ? 'DESKTOP HUD' : 'STAND DISPLAY';
+      showToast(active ? 'DESKTOP HUD MODE ON' : 'STAND DISPLAY MODE ON');
+    }
+
     function toggleTheme(forceCrimson) {
       if (typeof forceCrimson === 'boolean') {
         document.body.classList.toggle('theme-crimson', forceCrimson);
@@ -510,7 +524,12 @@
       const cmd = raw.toLowerCase();
       const list = document.getElementById('news-list');
 
-      if (cmd === 'crimson') {
+      if (cmd === 'desktop') {
+        toggleDesktopMode();
+      } else if (cmd === 'grid') {
+        const hidden = document.body.classList.toggle('no-grid');
+        showToast(hidden ? 'GRID HIDDEN' : 'GRID SHOWN');
+      } else if (cmd === 'crimson') {
         toggleTheme(true);
       } else if (cmd === 'cyan') {
         toggleTheme(false);
@@ -538,7 +557,6 @@
       if (e.key === 'Enter') runConsoleCommand();
     });
 
-    // 5. Settings Controls
     const btn = document.getElementById('settings-btn');
     const panel = document.getElementById('settings-panel');
     btn.onclick = () => {
